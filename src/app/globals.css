@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color: #58c0ea;
+  --secondary-color: #102c47;
+  --text-dark: #143047;
+  --on-primary: #ffffff;
+  --on-secondary: #e9f6ff;
+  --page-bg: #ffffff;
+  --glow-blue: rgba(88, 192, 234, 0.75);
+  --glass-blue: linear-gradient(135deg, rgba(16, 44, 71, 0.88), rgba(16, 44, 71, 0.64));
+  --glass-blue-hover: linear-gradient(135deg, rgba(21, 58, 90, 0.9), rgba(16, 44, 71, 0.72));
+  --glass-border: rgba(159, 231, 255, 0.42);
+  --glass-shadow: 0 10px 24px rgba(8, 23, 39, 0.28);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--page-bg);
+    color: #333;
+    font-family: Arial, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-glass {
+    @apply inline-flex items-center justify-center rounded-lg px-5 py-2.5 font-bold text-on-secondary;
+    background: var(--glass-blue);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background-color 0.3s ease, color 0.3s ease, text-shadow 0.25s ease, transform 0.25s ease;
+  }
+
+  .btn-glass:hover {
+    background: var(--glass-blue-hover);
+    color: var(--on-primary);
+    text-shadow: 0 0 6px rgba(88, 192, 234, 0.9), 0 0 14px rgba(88, 192, 234, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .glass-surface {
+    background: var(--glass-blue);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-footer {
+    background: var(--glass-blue);
+    color: var(--on-secondary);
+    border-top: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .nav-link {
+    @apply px-2.5 py-2 font-bold text-on-secondary;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: #bfefff;
+    text-shadow: 0 0 6px var(--glow-blue), 0 0 14px var(--glow-blue);
+    outline: none;
+  }
+}

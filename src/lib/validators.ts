@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+export const signupSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(8).max(200),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1),
+});
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().toLowerCase().email(),
+  message: z.string().trim().min(10).max(5000),
+});
+
+export const serviceSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/, "lowercase letters, numbers and dashes only"),
+  title: z.string().trim().min(1).max(160),
+  description: z.string().trim().min(1).max(4000),
+  features: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
+  priceTier: z.string().trim().max(80).optional().nullable(),
+  order: z.number().int().min(0).max(9999).default(0),
+  published: z.boolean().default(true),
+});
+
+export const portfolioSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/, "lowercase letters, numbers and dashes only"),
+  title: z.string().trim().min(1).max(160),
+  summary: z.string().trim().min(1).max(400),
+  description: z.string().trim().min(1).max(8000),
+  imageUrl: z.string().trim().url().max(500).optional().nullable(),
+  tech: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
+  url: z.string().trim().url().max(500).optional().nullable(),
+  order: z.number().int().min(0).max(9999).default(0),
+  published: z.boolean().default(true),
+});
+
+export type ContactInput = z.infer<typeof contactSchema>;
+export type ServiceInput = z.infer<typeof serviceSchema>;
+export type PortfolioInput = z.infer<typeof portfolioSchema>;

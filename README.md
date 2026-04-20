@@ -1,0 +1,174 @@
+# 2-bit Engineering
+
+Business site for 2-bit Engineering — web dev, API/backend, and design/UI services. Full-stack Next.js 15 + TypeScript + PostgreSQL + Prisma + Auth.js.
+
+See [HANDOFF.md](HANDOFF.md) for the architecture decisions, data model, and full implementation plan.
+
+---
+
+## Prerequisites
+
+- **Node.js 20+** (tested on 24)
+- **Docker Desktop** (for local Postgres) — or a Postgres 16 instance you can reach via a connection string
+- **Git**
+
+---
+
+## Local setup
+
+### 1. Clone + install
+
+```bash
+git clone <repo-url>
+cd 2-bit
+npm install
+```
+
+`npm install` runs `prisma generate` automatically via the `postinstall` hook.
+
+### 2. Start Postgres
+
+```bash
+docker run --name twobit-pg \
+  -e POSTGRES_USER=user \
+  -e POSTGRES_PASSWORD=pass \
+  -e POSTGRES_DB=twobit \
+  -p 5432:5432 \
+  -d postgres:16
+```
+
+- Stop later with `docker stop twobit-pg`
+- Resume with `docker start twobit-pg`
+- Wipe everything with `docker rm -f twobit-pg` (then re-run `migrate` + `seed`)
+
+Already have Postgres? Skip this and just make sure `DATABASE_URL` in `.env` points at it.
+
+### 3. Create `.env`
+
+```bash
+cp .env.example .env
+```
+
+Then fill in:
+
+| Var | How to get it |
+|---|---|
+| `DATABASE_URL` | Matches the Docker container above: `postgresql://user:pass@localhost:5432/twobit?schema=public` |
+| `AUTH_SECRET` | Run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
+| `AUTH_URL` | `http://localhost:3000` for dev |
+| `NEWSAPI_KEY` | Free key from [newsapi.org](https://newsapi.org) — powers the home-page tech-news strip |
+| `SEED_ADMIN_*` | Defaults are fine for dev; change `SEED_ADMIN_PASSWORD` before running seed if you care |
+
+`.env` is gitignored — never commit real secrets.
+
+### 4. Apply migrations + seed
+
+```bash
+npx prisma migrate deploy   # applies the existing migrations
+npm run db:seed             # creates admin user + sample services/portfolio
+```
+
+> Use `npx prisma migrate dev` **only** when you're changing the schema and need to generate a new migration. For pulling down a fresh clone, `migrate deploy` is the right command.
+
+### 5. Run the dev server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Default test account
+
+Created by `npm run db:seed`:
+
+- **Email:** `admin@twobit.local`
+- **Password:** `changeme` (or whatever you set in `SEED_ADMIN_PASSWORD`)
+- **Role:** `ADMIN`
+
+Change the password via the admin dashboard (or DB) before using anywhere public.
+
+---
+
+## Inspecting the database
+
+### Prisma Studio (recommended)
+```bash
+npm run db:studio
+```
+Opens a browser GUI at `http://localhost:5555`.
+
+### VS Code — "PostgreSQL" extension
+Add a connection with host `localhost`, port `5432`, database `twobit`, user `user`, password `pass`.
+
+### Raw psql inside the container
+```bash
+docker exec -it twobit-pg psql -U user -d twobit
+```
+
+Prisma uses PascalCase / camelCase for tables and columns, so raw SQL must quote them: `SELECT * FROM "User";`.
+
+---
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Next.js dev server with hot reload |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | `prisma migrate dev` — create + apply a new migration |
+| `npm run db:deploy` | `prisma migrate deploy` — apply migrations (prod / fresh clone) |
+| `npm run db:seed` | Run `prisma/seed.ts` |
+| `npm run db:studio` | Prisma Studio GUI |
+
+---
+
+## Project layout
+
+```
+src/
+├── app/                # Next.js App Router (pages + api routes)
+│   ├── layout.tsx      # Nav + main + Footer shell
+│   ├── page.tsx        # Home (Hero + NewsStrip)
+│   └── globals.css     # Tailwind + glass-blue design tokens
+├── components/         # Nav, Footer, Hero, NewsStrip, forms, cards
+└── lib/
+    ├── prisma.ts       # PrismaClient singleton
+    ├── auth.ts         # NextAuth v5 (Credentials provider)
+    ├── authz.ts        # requireUser / requireAdmin helpers
+    ├── news.ts         # Server-only NewsAPI fetch + 15-min cache
+    └── validators.ts   # Zod schemas
+
+prisma/
+├── schema.prisma       # Data model — source of truth
+├── migrations/         # Generated SQL history
+└── seed.ts             # Initial admin + sample services/portfolio
+
+legacy/                 # Original static prototype (reference while porting; safe to delete later)
+```
+
+---
+
+## Troubleshooting
+
+**`Can't reach database server at localhost:5432`**
+Container isn't running. `docker ps` to check. `docker start twobit-pg` to start it.
+
+**`Environment variable not found: DATABASE_URL`**
+You haven't created `.env` yet, or it's missing `DATABASE_URL`. See Step 3.
+
+**Migration prompts "Are you sure you want to reset the database?"**
+You ran `migrate dev` when the schema diverged from the migrations. For a clean clone use `migrate deploy` instead.
+
+**Prisma Client types not showing in the editor**
+Run `npx prisma generate`. It's also triggered automatically by `npm install`.
+
+---
+
+## Status
+
+Currently done: scaffolding, theme, home page, schema + migrations + seed. See [HANDOFF.md §9](HANDOFF.md) for the pending work.

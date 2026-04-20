@@ -1,0 +1,99 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #58c0ea;
+    --secondary-color: #102c47;
+    --font-family: 'Arial', sans-serif;
+    --text-dark: #143047;
+    --on-primary: #ffffff;
+    --on-secondary: #e9f6ff;
+    --page-bg: #ffffff;
+    --glow-blue: rgba(88, 192, 234, 0.75);
+    --glass-blue: linear-gradient(135deg, rgba(16, 44, 71, 0.88), rgba(16, 44, 71, 0.64));
+    --glass-blue-hover: linear-gradient(135deg, rgba(21, 58, 90, 0.9), rgba(16, 44, 71, 0.72));
+    --glass-border: rgba(159, 231, 255, 0.42);
+    --glass-shadow: 0 10px 24px rgba(8, 23, 39, 0.28);
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--page-bg);
+    color: #333;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--glass-blue);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 12px 20px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--glass-shadow);
+}
+
+nav {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+nav ul{
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+nav ul li a{
+    color: var(--on-secondary);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+nav ul li a:hover,
+nav ul li a:focus-visible{
+    color: #bfefff;
+    text-shadow:
+        0 0 6px var(--glow-blue),
+        0 0 14px var(--glow-blue);
+    outline: none;
+}
+
+footer{
+    background: var(--glass-blue);
+    color: var(--on-secondary);
+    border-top: 1px solid var(--glass-border);
+    padding: 10px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--glass-shadow);
+}
+
+@media (max-width: 640px) {
+    header {
+        padding: 10px 12px;
+    }
+
+    nav ul {
+        gap: 8px;
+    }
+
+    nav ul li a {
+        padding: 7px 10px;
+        font-size: 0.9rem;
+    }
+}
