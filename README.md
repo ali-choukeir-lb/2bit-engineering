@@ -29,17 +29,15 @@ npm install
 ### 2. Start Postgres
 
 ```bash
-docker run --name twobit-pg \
-  -e POSTGRES_USER=user \
-  -e POSTGRES_PASSWORD=pass \
-  -e POSTGRES_DB=twobit \
-  -p 5432:5432 \
-  -d postgres:16
+docker compose up -d
 ```
 
-- Stop later with `docker stop twobit-pg`
-- Resume with `docker start twobit-pg`
-- Wipe everything with `docker rm -f twobit-pg` (then re-run `migrate` + `seed`)
+This starts a `postgres:16` container named `twobit-pg` on port 5432 with a named volume `pgdata` for persistence. Config lives in [docker-compose.yaml](docker-compose.yaml).
+
+- Stop (keep data): `docker compose stop`
+- Start again: `docker compose start`
+- Stop + remove container (keep data): `docker compose down`
+- Wipe everything including data: `docker compose down -v` (then re-run `migrate` + `seed`)
 
 Already have Postgres? Skip this and just make sure `DATABASE_URL` in `.env` points at it.
 
@@ -53,7 +51,7 @@ Then fill in:
 
 | Var | How to get it |
 |---|---|
-| `DATABASE_URL` | Matches the Docker container above: `postgresql://user:pass@localhost:5432/twobit?schema=public` |
+| `DATABASE_URL` | Matches the Docker container above: `postgresql://postgres:postgres@localhost:5432/twobit?schema=public` |
 | `AUTH_SECRET` | Run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `AUTH_URL` | `http://localhost:3000` for dev |
 | `NEWSAPI_KEY` | Free key from [newsapi.org](https://newsapi.org) — powers the home-page tech-news strip |
@@ -101,11 +99,11 @@ npm run db:studio
 Opens a browser GUI at `http://localhost:5555`.
 
 ### VS Code — "PostgreSQL" extension
-Add a connection with host `localhost`, port `5432`, database `twobit`, user `user`, password `pass`.
+Add a connection with host `localhost`, port `5432`, database `twobit`, user `postgres`, password `postgres`.
 
 ### Raw psql inside the container
 ```bash
-docker exec -it twobit-pg psql -U user -d twobit
+docker exec -it twobit-pg psql -U postgres -d twobit
 ```
 
 Prisma uses PascalCase / camelCase for tables and columns, so raw SQL must quote them: `SELECT * FROM "User";`.
@@ -156,7 +154,7 @@ legacy/                 # Original static prototype (reference while porting; sa
 ## Troubleshooting
 
 **`Can't reach database server at localhost:5432`**
-Container isn't running. `docker ps` to check. `docker start twobit-pg` to start it.
+Container isn't running. `docker ps` to check. `docker compose start` to start it.
 
 **`Environment variable not found: DATABASE_URL`**
 You haven't created `.env` yet, or it's missing `DATABASE_URL`. See Step 3.
