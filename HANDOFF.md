@@ -126,6 +126,31 @@ prisma/
 
 ---
 
+## 4a. Page Structure — home anchors vs separate pages
+
+The marketing/sell-side sections live on the **home page** and are reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). This matches the Masar-style blueprint — a single scrolling narrative rather than a menu of thin listing pages.
+
+**Anchor sections on the home page** (not separate pages):
+- Services
+- About / Features / "Why us"
+- Pricing
+- FAQ
+- Testimonials
+- Contact (primary flow is the on-page form)
+- Newsletter subscribe
+
+**Real pages** (own URL, own metadata):
+- `/portfolio` — index of case studies (needs its own URL for pagination/filters later)
+- `/portfolio/[slug]` — individual case study (shareable, SEO-ranked per project)
+- `/login`, `/signup`, `/dashboard`, `/admin/*` — auth and account surfaces
+- `/contact` — optional fallback page only; primary contact is the home-page form/modal
+
+**Why this split:** SEO and deep-linking. A `#services` anchor can't rank independently in Google, and `twobit.eng/#pricing` is awkward to share. Portfolio case studies are the one kind of content people will link to by name, so each gets a real URL with per-project metadata. Everything else is narrative and belongs in the scroll.
+
+**Impact on §9 pending work:** items labelled "public page" for Services/Pricing/FAQ/etc. become **section components rendered on the home page**, not `src/app/<name>/page.tsx` files. The corresponding API routes under `/api/services/*` are unchanged — the admin UI still needs them.
+
+---
+
 ## 5. Dependencies (package.json)
 
 ```

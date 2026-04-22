@@ -151,6 +151,21 @@ legacy/                 # Original static prototype (reference while porting; sa
 
 ---
 
+## Page structure
+
+Most of the site lives on the **home page** as scroll sections, reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). The blueprint is a single scrolling marketing page, Masar-style — not a menu of thin listing pages.
+
+Real separate pages are reserved for content that needs its own URL:
+- `/portfolio` and `/portfolio/[slug]` — project case studies (each has its own metadata and is shareable)
+- `/login`, `/signup`, `/dashboard` — auth and customer account
+- `/admin/*` — admin area
+
+**Why:** anchors can't rank in search or be shared as a direct link to one section. Portfolio case studies get real pages because each one is a standalone piece of content people will link to by name.
+
+See [HANDOFF.md §4a](HANDOFF.md) for the full decision and its impact on the file tree.
+
+---
+
 ## Troubleshooting
 
 **`Can't reach database server at localhost:5432`**
