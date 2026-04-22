@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { leadUpdateSchema } from "@/lib/validators";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+async function requireAdminJson() {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return null;
+}
+
+export async function PATCH(req: Request, { params }: Ctx) {
+  const forbidden = await requireAdminJson();
+  if (forbidden) return forbidden;
+
+  const { id } = await params;
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = leadUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid input", issues: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const lead = await prisma.lead.update({
+      where: { id },
+      data: parsed.data,
+    });
+    return NextResponse.json({ lead });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    throw e;
+  }
+}
+
+export async function DELETE(_req: Request, { params }: Ctx) {
+  const forbidden = await requireAdminJson();
+  if (forbidden) return forbidden;
+
+  const { id } = await params;
+
+  try {
+    await prisma.lead.delete({ where: { id } });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    throw e;
+  }
+}

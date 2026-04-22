@@ -43,9 +43,10 @@ All of these were confirmed with the owner — do not swap without asking.
 2-bit/
 ├── .env.example                # documented env vars
 ├── .gitignore                  # proper Next.js/Prisma ignores
+├── docker-compose.yaml         # local Postgres 16 (twobit-pg)
 ├── HANDOFF.md                  # this file
-├── README.md                   # stub — needs setup + deploy notes
-├── next.config.ts              # remotePatterns: https (for news images)
+├── README.md                   # full setup notes; deploy notes still pending
+├── next.config.ts              # remotePatterns: https (for news + portfolio images)
 ├── package.json                # deps listed in §5
 ├── tsconfig.json               # strict, @/* → ./src/*
 ├── tailwind.config.ts          # glass-blue palette tokens
@@ -63,18 +64,42 @@ All of these were confirmed with the owner — do not swap without asking.
     ├── app/
     │   ├── layout.tsx          # Nav + main + Footer
     │   ├── globals.css         # tailwind + CSS vars + component classes
-    │   └── page.tsx            # Home = <Hero/> + <NewsStrip/>
+    │   ├── page.tsx            # Home = <Hero/> + <NewsStrip/>
+    │   ├── login/page.tsx      # signIn UI
+    │   ├── signup/page.tsx     # signup UI
+    │   ├── dashboard/          # requireUser; signed-in landing
+    │   ├── contact/page.tsx    # standalone contact form (also nav target)
+    │   ├── services/page.tsx   # public services list
+    │   ├── portfolio/
+    │   │   ├── page.tsx        # public portfolio index
+    │   │   └── [slug]/page.tsx # case study detail
+    │   ├── admin/              # requireAdmin layout + overview/leads/services/portfolio
+    │   └── api/
+    │       ├── auth/[...nextauth]/route.ts
+    │       ├── signup/route.ts
+    │       ├── news/route.ts
+    │       ├── contact/route.ts
+    │       ├── leads/route.ts + leads/[id]/route.ts
+    │       ├── services/route.ts + services/[id]/route.ts
+    │       └── portfolio/route.ts + portfolio/[id]/route.ts
     ├── components/
     │   ├── Nav.tsx             # async server component; auth-aware
     │   ├── Footer.tsx
     │   ├── Hero.tsx
-    │   └── NewsStrip.tsx       # client, pointer-drag custom scrollbar
+    │   ├── NewsStrip.tsx       # client, pointer-drag custom scrollbar
+    │   ├── LoginForm.tsx + SignupForm.tsx
+    │   ├── ContactForm.tsx     # client form → /api/contact
+    │   ├── ServiceCard.tsx + PortfolioCard.tsx
+    │   └── admin/
+    │       ├── LeadsTable.tsx        # status updates + delete
+    │       ├── ServiceEditor.tsx     # CRUD UI
+    │       └── PortfolioEditor.tsx   # CRUD UI
     └── lib/
         ├── prisma.ts           # PrismaClient singleton
         ├── auth.ts             # NextAuth v5 config (Credentials)
         ├── authz.ts            # requireUser / requireAdmin / getOptionalUser
         ├── news.ts             # server-only NewsAPI fetch + 15-min cache
-        └── validators.ts       # zod schemas
+        └── validators.ts       # zod schemas (incl. leadUpdateSchema)
 ```
 
 ---
@@ -300,11 +325,39 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - Full old prototype moved into `legacy/` (not deleted) so any missed styling or behavior can still be referenced while porting.
 
 ### Database (Step 1 — done)
-- Local Postgres 16 running in Docker container `twobit-pg` (`localhost:5432`, creds `user` / `pass`, DB `twobit`)
+- Local Postgres 16 running in Docker container `twobit-pg` (`localhost:5432`, creds `postgres` / `postgres`, DB `twobit`) — see [docker-compose.yaml](docker-compose.yaml)
 - `prisma/schema.prisma` written from §6
 - `prisma/migrations/20260420202503_init/` applied → tables, enums, indexes all in place
 - `.env` created with `DATABASE_URL`, fresh `AUTH_SECRET`, `AUTH_URL`, `NEWSAPI_KEY`
 - Seed data loaded: 1 admin (`admin@twobit.local` / `changeme`, role ADMIN), 3 services, 1 portfolio entry
+
+### Auth + customer surfaces (Step 2 — done)
+- `src/app/api/auth/[...nextauth]/route.ts` exports `GET`/`POST` from `auth.ts` handlers
+- `src/app/api/signup/route.ts` validates with `signupSchema`, rejects duplicate emails, bcrypt hash cost 12
+- `/login` + `/signup` pages with `LoginForm.tsx` / `SignupForm.tsx` (client forms, success/error states)
+- `/dashboard` calls `requireUser()`, shows signed-in user info
+
+### News proxy (Step 3 — done)
+- `src/app/api/news/route.ts` — server-only NewsAPI proxy. Network tab on `/` shows only `/api/news`; `NEWSAPI_KEY` never leaves the server.
+
+### Services + Portfolio (Step 4 — done)
+- Public reads via server components: `/services`, `/portfolio`, `/portfolio/[slug]` query Prisma directly
+- API routes: `/api/services`, `/api/services/[id]`, `/api/portfolio`, `/api/portfolio/[id]` — all writes gated by `requireAdmin`-equivalent check + Zod validation
+- `ServiceCard.tsx`, `PortfolioCard.tsx` shared between public pages and (eventually) home-page sections
+
+### Contact form (Step 5 — done)
+- `src/app/api/contact/route.ts` — public `POST`, validates with `contactSchema`, inserts a `Lead` with `status: NEW`
+- `src/components/ContactForm.tsx` — client form (name/email/message), pending state, thank-you success state with reset
+- `src/app/contact/page.tsx` — thin glass-card page; same `ContactForm` will drop into the home-page `#contact` section when the blueprint home page is built
+
+### Admin dashboard (Step 6 — done)
+- `src/app/admin/layout.tsx` calls `requireAdmin()` (signed-out → `/login`, non-admin → `/dashboard`); glass side-nav for Overview / Leads / Services / Portfolio
+- `src/app/admin/page.tsx` — overview cards (new leads, services, portfolio counts; published vs total)
+- `src/app/admin/leads/page.tsx` + `LeadsTable.tsx` — expandable rows; mark READ / archive / delete
+- `src/app/admin/services/page.tsx` + `ServiceEditor.tsx` — list + create/edit/delete; features as newline-separated input
+- `src/app/admin/portfolio/page.tsx` + `PortfolioEditor.tsx` — same shape; tech as comma-separated input; published/draft toggle
+- New `/api/leads` (GET) + `/api/leads/[id]` (PATCH for status, DELETE), gated by `requireAdmin`
+- New `leadUpdateSchema` in `validators.ts`
 
 ---
 
@@ -314,16 +367,19 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 |---|------|--------------|--------|
 | 1 | Prisma schema + first migration | `prisma/schema.prisma` (see §6) | ✅ done |
 | 2 | Install dependencies, generate client | `npm install` | ✅ done |
-| 3 | NextAuth route + signup endpoint | `src/app/api/auth/[...nextauth]/route.ts`, `src/app/api/signup/route.ts` | pending |
-| 4 | Auth pages | `src/app/login/page.tsx`, `src/app/signup/page.tsx`, `src/components/LoginForm.tsx`, `src/components/SignupForm.tsx` | pending |
-| 5 | Customer dashboard | `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx` | pending |
-| 6 | News proxy | `src/app/api/news/route.ts` | pending |
-| 7 | Services public page + API | `src/app/services/page.tsx`, `src/components/ServiceCard.tsx`, `src/app/api/services/route.ts`, `src/app/api/services/[id]/route.ts` | pending |
-| 8 | Portfolio public pages + API | `src/app/portfolio/page.tsx`, `src/app/portfolio/[slug]/page.tsx`, `src/components/PortfolioCard.tsx`, `src/app/api/portfolio/route.ts`, `src/app/api/portfolio/[id]/route.ts` | pending |
-| 9 | Contact form + API | `src/app/contact/page.tsx`, `src/components/ContactForm.tsx`, `src/app/api/contact/route.ts` | pending |
-| 10 | Admin dashboard | `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/app/admin/leads/page.tsx`, `src/app/admin/services/page.tsx`, `src/app/admin/portfolio/page.tsx`, `src/components/admin/{LeadsTable,ServiceEditor,PortfolioEditor}.tsx` | pending |
+| 3 | NextAuth route + signup endpoint | `src/app/api/auth/[...nextauth]/route.ts`, `src/app/api/signup/route.ts` | ✅ done |
+| 4 | Auth pages | `src/app/login/page.tsx`, `src/app/signup/page.tsx`, `src/components/LoginForm.tsx`, `src/components/SignupForm.tsx` | ✅ done |
+| 5 | Customer dashboard | `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx` | ✅ done |
+| 6 | News proxy | `src/app/api/news/route.ts` | ✅ done |
+| 7 | Services public page + API | `src/app/services/page.tsx`, `src/components/ServiceCard.tsx`, `src/app/api/services/route.ts`, `src/app/api/services/[id]/route.ts` | ✅ done |
+| 8 | Portfolio public pages + API | `src/app/portfolio/page.tsx`, `src/app/portfolio/[slug]/page.tsx`, `src/components/PortfolioCard.tsx`, `src/app/api/portfolio/route.ts`, `src/app/api/portfolio/[id]/route.ts` | ✅ done |
+| 9 | Contact form + API | `src/app/contact/page.tsx`, `src/components/ContactForm.tsx`, `src/app/api/contact/route.ts` | ✅ done |
+| 10 | Admin dashboard | `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/app/admin/leads/page.tsx`, `src/app/admin/services/page.tsx`, `src/app/admin/portfolio/page.tsx`, `src/components/admin/{LeadsTable,ServiceEditor,PortfolioEditor}.tsx`, `src/app/api/leads/*` | ✅ done |
 | 11 | README with setup + deploy notes | rewrite `README.md` | ✅ setup done, deploy pending |
 | 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
+| 13 | Home-page blueprint rebuild (Masar-style scrolling sections: Services / About / Pricing / FAQ / Testimonials / Newsletter / Contact) — final visual polish lives here | rewrite `src/app/page.tsx` + new section components | pending |
+| 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
+| 15 | Email notification on new lead (Resend/SMTP) | extend `/api/contact/route.ts` | out of scope per §13 |
 
 ---
 
@@ -345,34 +401,52 @@ Notes from install:
 - Prisma 6 → 7 upgrade notice; pinned at `^6.1.0` per handoff, no action now.
 - `package.json#prisma` block deprecation warning — harmless on Prisma 6.
 
-### Step 2 — Auth endpoints + pages
-1. `src/app/api/auth/[...nextauth]/route.ts` — export `GET`/`POST` from `handlers` in `lib/auth.ts`.
-2. `src/app/api/signup/route.ts` — validate with `signupSchema`, reject existing emails, bcrypt hash with cost 12, create user with role `USER`.
-3. `src/app/login/page.tsx` + `LoginForm.tsx` — client form calling `signIn("credentials", ...)`.
-4. `src/app/signup/page.tsx` + `SignupForm.tsx` — client form POSTing `/api/signup`, then redirecting to `/login`.
-5. `src/app/dashboard/layout.tsx` calls `requireUser()`; `page.tsx` shows the signed-in user's basic info + a placeholder for "Your inquiries".
+### Step 2 — Auth endpoints + pages ✅ DONE
+1. ✅ `src/app/api/auth/[...nextauth]/route.ts` re-exports `GET`/`POST` from `handlers` in `lib/auth.ts`.
+2. ✅ `src/app/api/signup/route.ts` validates with `signupSchema`, rejects duplicate emails, bcrypt hash cost 12, creates user with role `USER`.
+3. ✅ `/login` + `LoginForm.tsx` — client form calling `signIn("credentials", ...)`.
+4. ✅ `/signup` + `SignupForm.tsx` — client form POSTing `/api/signup`, redirects to `/login?registered=1`.
+5. ✅ `/dashboard/page.tsx` shows signed-in user's info + "Your inquiries" placeholder.
 
-### Step 3 — Home tech-news proxy
-1. `src/app/api/news/route.ts` — `GET` returns `{ articles }` from `fetchTechNews()`; on failure return `{ error }` with 502.
-2. Verify Network tab: only `/api/news` is called; `NEWSAPI_KEY` never leaves the server.
+### Step 3 — Home tech-news proxy ✅ DONE
+1. ✅ `src/app/api/news/route.ts` — `GET` returns `{ articles }` from `fetchTechNews()`; on failure returns `{ error }` with 502.
+2. ✅ Network tab on `/` shows only `/api/news`; `NEWSAPI_KEY` never leaves the server.
 
-### Step 4 — Services & Portfolio
-1. Public pages (`/services`, `/portfolio`, `/portfolio/[slug]`) read from Prisma directly in server components (no API round-trip needed for reads).
-2. Admin write APIs (`POST`/`PATCH`/`DELETE`) gated by `requireAdmin()`, validated with the Zod schemas.
+### Step 4 — Services & Portfolio ✅ DONE
+1. ✅ Public pages (`/services`, `/portfolio`, `/portfolio/[slug]`) read from Prisma directly in server components.
+2. ✅ Admin write APIs (`POST`/`PATCH`/`DELETE`) gated by inline admin check + Zod validation.
 
-### Step 5 — Contact form
-1. `POST /api/contact` validates with `contactSchema`, inserts a `Lead` with `status: NEW`.
-2. `ContactForm.tsx` is a client form; success state shows a thank-you, error state surfaces field-level errors.
+### Step 5 — Contact form ✅ DONE (2026-04-22)
+1. ✅ `POST /api/contact` validates with `contactSchema`, inserts a `Lead` with `status: NEW`.
+2. ✅ `ContactForm.tsx` — client form; success state shows a thank-you with "Send another" reset.
+3. ✅ `/contact/page.tsx` — thin glass-card wrapper. Same `ContactForm` will drop into a `#contact` home-page section when the blueprint home page is built (Step 8).
+4. Note: lead landing today is **DB only**. No email notification — explicitly out of scope per §13.
 
-### Step 6 — Admin dashboard
-1. `/admin/layout.tsx` calls `requireAdmin()` (redirects non-admins to `/dashboard`).
-2. `/admin` — overview counts (leads, services, portfolio).
-3. `/admin/leads` — list + mark as READ/ARCHIVED.
-4. `/admin/services` — list + create/edit/delete (`ServiceEditor.tsx`).
-5. `/admin/portfolio` — list + create/edit/delete (`PortfolioEditor.tsx`).
+### Step 6 — Admin dashboard ✅ DONE (2026-04-22)
+1. ✅ `/admin/layout.tsx` calls `requireAdmin()` (signed-out → `/login`, non-admin → `/dashboard`); side-nav for Overview / Leads / Services / Portfolio.
+2. ✅ `/admin` — overview cards (new leads, services count, portfolio count, with published vs total).
+3. ✅ `/admin/leads` + `LeadsTable.tsx` — expandable rows showing the message; mark READ / archive / delete.
+4. ✅ `/admin/services` + `ServiceEditor.tsx` — list + create/edit/delete; features as newline-separated input.
+5. ✅ `/admin/portfolio` + `PortfolioEditor.tsx` — list + create/edit/delete; tech as comma-separated input.
+6. ✅ New `/api/leads` (GET) and `/api/leads/[id]` (PATCH/DELETE) routes; new `leadUpdateSchema` in `validators.ts`.
 
-### Step 7 — README + deploy
-1. Rewrite `README.md` with: prerequisites, local setup (Postgres via the chosen option, env vars, migrate, seed, `npm run dev`), test-account info, and VPS deploy notes (Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in release).
+### Step 7 — Deploy notes (PENDING)
+1. Append to `README.md`: VPS deploy notes (Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in the release script, environment-variable management on the host).
+
+### Step 8 — Home-page blueprint (PENDING — design-heavy)
+The home page is currently `<Hero/>` + `<NewsStrip/>`. The Masar-style blueprint replaces it with a single scrolling page containing all marketing sections:
+- `#services` — uses existing `ServiceCard.tsx`
+- `#about` / "Why us" — features grid
+- `#pricing` — tier cards
+- `#faq` — accordion
+- `#testimonials` — carousel or grid
+- `#contact` — drops in the existing `ContactForm.tsx`
+- `#newsletter` — subscribe form (needs new `Subscriber` table or third-party integration)
+
+This is where the **final visual polish** lives — the admin and portfolio pages today are deliberately plain scaffolding and will be restyled to match once the blueprint sets the visual standard.
+
+### Step 9 — Portfolio image upload (PENDING — quality-of-life)
+Admin currently only accepts a pasted image URL. For a usable v1.5, add `/api/upload` (writing to `/public/uploads` or a third party like Cloudinary/S3) and a file picker on `PortfolioEditor.tsx`. Current `imageUrl` stays a string column, just gets populated by the upload response.
 
 ---
 
@@ -414,14 +488,13 @@ Delete `legacy/` once every visual has been confirmed to match.
 
 ## 14. Quick Start for the Coworker
 
-Full onboarding is in [README.md](README.md). Short version — Step 1 is already done on `main`, so fresh clones apply the existing migrations instead of creating a new one:
+Full onboarding is in [README.md](README.md). Short version — Steps 1–6 are already done on `main`, so fresh clones apply the existing migrations and pick up at the deploy / blueprint stage:
 
 ```bash
 git clone <repo-url> && cd 2-bit
 
-# Local Postgres via Docker
-docker run --name twobit-pg -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass \
-  -e POSTGRES_DB=twobit -p 5432:5432 -d postgres:16
+# Local Postgres via Docker (config in docker-compose.yaml)
+docker compose up -d
 
 npm install
 cp .env.example .env        # fill AUTH_SECRET + NEWSAPI_KEY (DATABASE_URL default works)
@@ -430,4 +503,4 @@ npm run db:seed
 npm run dev
 ```
 
-Then pick up at **Step 2** in §10.
+Sign in at `/login` with `admin@twobit.local` / `changeme` to reach `/admin`. Then pick up at **Step 7** (deploy notes) or **Step 8** (home-page blueprint) in §10.

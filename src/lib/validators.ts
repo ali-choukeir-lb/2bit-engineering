@@ -49,6 +49,11 @@ export const portfolioSchema = z.object({
   published: z.boolean().default(true),
 });
 
+export const leadUpdateSchema = z.object({
+  status: z.enum(["NEW", "READ", "ARCHIVED"]),
+});
+
 export type ContactInput = z.infer<typeof contactSchema>;
 export type ServiceInput = z.infer<typeof serviceSchema>;
 export type PortfolioInput = z.infer<typeof portfolioSchema>;
+export type LeadUpdateInput = z.infer<typeof leadUpdateSchema>;

@@ -129,24 +129,32 @@ Prisma uses PascalCase / camelCase for tables and columns, so raw SQL must quote
 
 ```
 src/
-├── app/                # Next.js App Router (pages + api routes)
-│   ├── layout.tsx      # Nav + main + Footer shell
-│   ├── page.tsx        # Home (Hero + NewsStrip)
-│   └── globals.css     # Tailwind + glass-blue design tokens
-├── components/         # Nav, Footer, Hero, NewsStrip, forms, cards
+├── app/                       # Next.js App Router (pages + api routes)
+│   ├── layout.tsx             # Nav + main + Footer shell
+│   ├── page.tsx               # Home (Hero + NewsStrip — blueprint rebuild pending)
+│   ├── globals.css            # Tailwind + glass-blue design tokens
+│   ├── login/ signup/         # Auth UI
+│   ├── dashboard/             # requireUser; signed-in landing
+│   ├── contact/               # Standalone contact form (also nav target)
+│   ├── services/              # Public services list
+│   ├── portfolio/             # Public index + [slug] case study
+│   ├── admin/                 # requireAdmin: overview, leads, services, portfolio
+│   └── api/                   # auth, signup, news, contact, leads, services, portfolio
+├── components/                # Nav, Footer, Hero, NewsStrip, forms, cards
+│   └── admin/                 # LeadsTable, ServiceEditor, PortfolioEditor
 └── lib/
-    ├── prisma.ts       # PrismaClient singleton
-    ├── auth.ts         # NextAuth v5 (Credentials provider)
-    ├── authz.ts        # requireUser / requireAdmin helpers
-    ├── news.ts         # Server-only NewsAPI fetch + 15-min cache
-    └── validators.ts   # Zod schemas
+    ├── prisma.ts              # PrismaClient singleton
+    ├── auth.ts                # NextAuth v5 (Credentials provider)
+    ├── authz.ts               # requireUser / requireAdmin helpers
+    ├── news.ts                # Server-only NewsAPI fetch + 15-min cache
+    └── validators.ts          # Zod schemas (incl. leadUpdateSchema)
 
 prisma/
-├── schema.prisma       # Data model — source of truth
-├── migrations/         # Generated SQL history
-└── seed.ts             # Initial admin + sample services/portfolio
+├── schema.prisma              # Data model — source of truth
+├── migrations/                # Generated SQL history
+└── seed.ts                    # Initial admin + sample services/portfolio
 
-legacy/                 # Original static prototype (reference while porting; safe to delete later)
+legacy/                        # Original static prototype (reference while porting; safe to delete later)
 ```
 
 ---
@@ -184,4 +192,8 @@ Run `npx prisma generate`. It's also triggered automatically by `npm install`.
 
 ## Status
 
-Currently done: scaffolding, theme, home page, schema + migrations + seed. See [HANDOFF.md §9](HANDOFF.md) for the pending work.
+**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, portfolio CRUD).
+
+**Next:** VPS deploy notes (PM2/Nginx/Let's Encrypt) and the Masar-style home-page blueprint rebuild — that's where the final visual polish lands across the whole site. See [HANDOFF.md §9](HANDOFF.md) for the full pending list.
+
+**Visual note:** the admin and case-study pages are currently functional scaffolding, not the final design. Styling will be tightened across the site once the home-page blueprint sets the visual standard.
