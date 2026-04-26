@@ -12,7 +12,8 @@ export default {
         "on-secondary": "#e9f6ff",
       },
       fontFamily: {
-        sans: ["Arial", "sans-serif"],
+        sans: ["var(--font-sans)", "Arial", "sans-serif"],
+        display: ["var(--font-display)", "Arial", "sans-serif"],
       },
       backgroundImage: {
         "glass-blue":
@@ -28,9 +29,19 @@ export default {
         glass: "0 10px 24px rgba(8, 23, 39, 0.28)",
         card: "0 10px 24px rgba(15, 35, 60, 0.15)",
         "card-hover": "0 16px 32px rgba(15, 35, 60, 0.22)",
+        "card-dark": "0 12px 30px rgba(0, 0, 0, 0.4)",
       },
       borderColor: {
         glass: "rgba(159, 231, 255, 0.42)",
+      },
+      keyframes: {
+        floatSlow: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-14px)" },
+        },
+      },
+      animation: {
+        "float-slow": "floatSlow 6s ease-in-out infinite",
       },
     },
   },

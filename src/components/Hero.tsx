@@ -2,16 +2,39 @@ import Link from "next/link";
 
 export default function Hero() {
   return (
-    <section className="flex h-[calc(100vh-64px)] flex-col items-center justify-center bg-hero-light text-center text-black">
-      <h1 className="mb-5 text-4xl font-bold md:text-5xl">
-        Welcome to 2-bit Engineering
-      </h1>
-      <p className="mb-8 text-lg md:text-2xl">
-        Building solutions from the BITS up
-      </p>
-      <Link href="/contact" className="btn-glass">
-        Get Started
-      </Link>
+    <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-24 text-center">
+      <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 left-1/2 h-[640px] w-[640px] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(88,192,234,0.25), transparent 60%)" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[-160px] right-[-120px] h-[420px] w-[420px] rounded-full opacity-50 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(159,231,255,0.18), transparent 60%)" }}
+      />
+
+      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
+        <span className="eyebrow">Web · Backend · Design</span>
+        <h1 className="h-display text-5xl font-bold leading-[1.05] md:text-7xl lg:text-8xl">
+          Building solutions
+          <br />
+          from the BITS up.
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg text-on-secondary/85 md:text-xl">
+          2-bit Engineering ships production-ready web, API, and design work for
+          businesses that need to move fast without skipping the fundamentals.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Link href="#contact" className="btn-glass">
+            Start your project
+          </Link>
+          <Link href="#services" className="btn-ghost">
+            View services
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

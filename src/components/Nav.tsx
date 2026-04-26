@@ -8,28 +8,33 @@ export default async function Nav() {
 
   return (
     <header className="glass-surface sticky top-0 z-50 px-5 py-3">
-      <nav className="mx-auto flex max-w-[1100px] items-center justify-between gap-4">
+      <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
         <Link href="/" className="nav-link text-lg tracking-wide">
           2-bit
         </Link>
-        <ul className="flex items-center justify-end gap-3">
+        <ul className="flex flex-wrap items-center justify-end gap-1 sm:gap-3">
           <li>
-            <Link href="/" className="nav-link">
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link href="/services" className="nav-link">
+            <Link href="/#services" className="nav-link">
               Services
             </Link>
           </li>
           <li>
-            <Link href="/portfolio" className="nav-link">
+            <Link href="/#portfolio" className="nav-link">
               Portfolio
             </Link>
           </li>
           <li>
-            <Link href="/contact" className="nav-link">
+            <Link href="/#pricing" className="nav-link">
+              Pricing
+            </Link>
+          </li>
+          <li>
+            <Link href="/#faq" className="nav-link">
+              FAQ
+            </Link>
+          </li>
+          <li>
+            <Link href="/#contact" className="nav-link">
               Contact
             </Link>
           </li>

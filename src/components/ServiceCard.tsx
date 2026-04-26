@@ -2,11 +2,11 @@ import type { Service } from "@prisma/client";
 
 export default function ServiceCard({ service }: { service: Service }) {
   return (
-    <article className="glass-surface flex h-full flex-col gap-4 rounded-xl p-6">
+    <article className="glass-card flex h-full flex-col gap-4 rounded-2xl p-6">
       <header>
         <h3 className="text-xl font-bold text-on-secondary">{service.title}</h3>
         {service.priceTier && (
-          <p className="mt-1 text-sm uppercase tracking-wide text-on-secondary/70">
+          <p className="mt-1 text-sm uppercase tracking-[0.18em] text-primary">
             {service.priceTier}
           </p>
         )}

@@ -133,8 +133,8 @@ export default function NewsStrip() {
   }, [articles, updateThumb]);
 
   return (
-    <section className="bg-news-bg px-6 py-12">
-      <h2 className="mb-4 text-3xl font-bold">Latest Tech News</h2>
+    <section className="px-6 py-12">
+      <h2 className="mb-4 text-3xl font-bold text-on-secondary">Latest Tech News</h2>
 
       {error && (
         <p className="text-sm text-red-600">Unable to load tech news: {error}</p>
