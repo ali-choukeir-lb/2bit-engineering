@@ -63,6 +63,67 @@ async function main() {
     },
   });
 
+  await prisma.tier.upsert({
+    where: { slug: "starter" },
+    update: {},
+    create: {
+      slug: "starter",
+      name: "Starter",
+      price: "$1.2k",
+      cadence: "one-off",
+      blurb: "Single landing or marketing page on our stack. Ideal for validating a concept fast.",
+      features: [
+        "1 page, mobile-first",
+        "Contact form → your inbox",
+        "Deploy to your VPS or ours",
+        "Source code handed over",
+      ],
+      featured: false,
+      order: 10,
+    },
+  });
+
+  await prisma.tier.upsert({
+    where: { slug: "growth" },
+    update: {},
+    create: {
+      slug: "growth",
+      name: "Growth",
+      price: "$3.5k",
+      cadence: "from",
+      blurb: "Full marketing site with services, portfolio, lead capture, and an admin to update content yourself.",
+      features: [
+        "Up to 6 sections + case studies",
+        "Auth + admin dashboard",
+        "Lead pipeline (NEW / READ / ARCHIVED)",
+        "Postgres + Prisma + migrations",
+        "PM2 + Nginx + Let's Encrypt setup",
+      ],
+      featured: true,
+      order: 20,
+    },
+  });
+
+  await prisma.tier.upsert({
+    where: { slug: "custom" },
+    update: {},
+    create: {
+      slug: "custom",
+      name: "Custom",
+      price: "Talk",
+      cadence: "to us",
+      blurb: "Apps with custom flows, integrations, billing, dashboards, or anything you can't buy off-the-shelf.",
+      features: [
+        "Discovery + scoping call",
+        "Design system + component library",
+        "Third-party integrations",
+        "Ongoing support agreement",
+      ],
+      featured: false,
+      order: 30,
+    },
+  });
+
   await prisma.portfolio.upsert({
     where: { slug: "sample-case-study" },
     update: {},

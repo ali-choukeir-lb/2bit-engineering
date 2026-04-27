@@ -34,47 +34,6 @@ const features = [
   },
 ];
 
-const tiers = [
-  {
-    name: "Starter",
-    price: "$1.2k",
-    cadence: "one-off",
-    blurb: "Single landing or marketing page on our stack. Ideal for validating a concept fast.",
-    features: [
-      "1 page, mobile-first",
-      "Contact form → your inbox",
-      "Deploy to your VPS or ours",
-      "Source code handed over",
-    ],
-  },
-  {
-    name: "Growth",
-    price: "$3.5k",
-    cadence: "from",
-    featured: true,
-    blurb: "Full marketing site with services, portfolio, lead capture, and an admin to update content yourself.",
-    features: [
-      "Up to 6 sections + case studies",
-      "Auth + admin dashboard",
-      "Lead pipeline (NEW / READ / ARCHIVED)",
-      "Postgres + Prisma + migrations",
-      "PM2 + Nginx + Let's Encrypt setup",
-    ],
-  },
-  {
-    name: "Custom",
-    price: "Talk",
-    cadence: "to us",
-    blurb: "Apps with custom flows, integrations, billing, dashboards, or anything you can't buy off-the-shelf.",
-    features: [
-      "Discovery + scoping call",
-      "Design system + component library",
-      "Third-party integrations",
-      "Ongoing support agreement",
-    ],
-  },
-];
-
 const faqItems = [
   {
     q: "How long does a typical project take?",
@@ -124,7 +83,7 @@ const testimonials = [
 ];
 
 export default async function HomePage() {
-  const [services, portfolio] = await Promise.all([
+  const [services, portfolio, tiers] = await Promise.all([
     prisma.service.findMany({
       where: { published: true },
       orderBy: [{ order: "asc" }, { updatedAt: "desc" }],
@@ -133,6 +92,10 @@ export default async function HomePage() {
       where: { published: true },
       orderBy: [{ order: "asc" }, { updatedAt: "desc" }],
       take: 6,
+    }),
+    prisma.tier.findMany({
+      where: { published: true },
+      orderBy: [{ order: "asc" }, { updatedAt: "desc" }],
     }),
   ]);
 
@@ -237,10 +200,13 @@ export default async function HomePage() {
             </p>
           </header>
 
+          {tiers.length === 0 ? (
+            <p className="text-on-secondary/70">No pricing tiers published yet.</p>
+          ) : (
           <div className="grid gap-6 lg:grid-cols-3">
             {tiers.map((t) => (
               <article
-                key={t.name}
+                key={t.id}
                 className={`glass-card flex flex-col gap-5 rounded-2xl p-7 ${
                   t.featured
                     ? "ring-1 ring-primary/60 lg:scale-[1.02]"
@@ -290,6 +256,7 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
+          )}
         </div>
       </section>
 

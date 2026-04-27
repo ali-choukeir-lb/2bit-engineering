@@ -49,6 +49,23 @@ export const portfolioSchema = z.object({
   published: z.boolean().default(true),
 });
 
+export const tierSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/, "lowercase letters, numbers and dashes only"),
+  name: z.string().trim().min(1).max(80),
+  price: z.string().trim().min(1).max(40),
+  cadence: z.string().trim().min(1).max(40),
+  blurb: z.string().trim().min(1).max(600),
+  features: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
+  featured: z.boolean().default(false),
+  order: z.number().int().min(0).max(9999).default(0),
+  published: z.boolean().default(true),
+});
+
 export const leadUpdateSchema = z.object({
   status: z.enum(["NEW", "READ", "ARCHIVED"]),
 });
@@ -56,4 +73,5 @@ export const leadUpdateSchema = z.object({
 export type ContactInput = z.infer<typeof contactSchema>;
 export type ServiceInput = z.infer<typeof serviceSchema>;
 export type PortfolioInput = z.infer<typeof portfolioSchema>;
+export type TierInput = z.infer<typeof tierSchema>;
 export type LeadUpdateInput = z.infer<typeof leadUpdateSchema>;

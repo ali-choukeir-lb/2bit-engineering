@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { contactSchema } from "@/lib/validators";
 
 export async function POST(req: Request) {
@@ -18,8 +19,11 @@ export async function POST(req: Request) {
     );
   }
 
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+
   const lead = await prisma.lead.create({
-    data: { ...parsed.data, status: "NEW" },
+    data: { ...parsed.data, status: "NEW", userId },
     select: { id: true, createdAt: true },
   });
 

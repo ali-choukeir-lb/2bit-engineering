@@ -2,15 +2,25 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminOverviewPage() {
-  const [newLeads, totalLeads, services, publishedServices, portfolio, publishedPortfolio] =
-    await Promise.all([
-      prisma.lead.count({ where: { status: "NEW" } }),
-      prisma.lead.count(),
-      prisma.service.count(),
-      prisma.service.count({ where: { published: true } }),
-      prisma.portfolio.count(),
-      prisma.portfolio.count({ where: { published: true } }),
-    ]);
+  const [
+    newLeads,
+    totalLeads,
+    services,
+    publishedServices,
+    tiers,
+    publishedTiers,
+    portfolio,
+    publishedPortfolio,
+  ] = await Promise.all([
+    prisma.lead.count({ where: { status: "NEW" } }),
+    prisma.lead.count(),
+    prisma.service.count(),
+    prisma.service.count({ where: { published: true } }),
+    prisma.tier.count(),
+    prisma.tier.count({ where: { published: true } }),
+    prisma.portfolio.count(),
+    prisma.portfolio.count({ where: { published: true } }),
+  ]);
 
   const cards = [
     {
@@ -24,6 +34,12 @@ export default async function AdminOverviewPage() {
       label: "Services",
       value: services,
       hint: `${publishedServices} published`,
+    },
+    {
+      href: "/admin/pricing",
+      label: "Pricing tiers",
+      value: tiers,
+      hint: `${publishedTiers} published`,
     },
     {
       href: "/admin/portfolio",

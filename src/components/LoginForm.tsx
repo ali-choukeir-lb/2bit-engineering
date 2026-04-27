@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import Link from "next/link";
 
 export default function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const justRegistered = params.get("registered") === "1";
-  const callbackUrl = params.get("callbackUrl") ?? "/dashboard";
+  const callbackUrl = params.get("callbackUrl");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +29,12 @@ export default function LoginForm() {
         setError("Invalid email or password");
         return;
       }
-      router.push(callbackUrl);
+      let destination = callbackUrl;
+      if (!destination) {
+        const session = await getSession();
+        destination = session?.user?.role === "ADMIN" ? "/admin" : "/dashboard";
+      }
+      router.push(destination);
       router.refresh();
     });
   }

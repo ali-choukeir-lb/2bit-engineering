@@ -25,6 +25,7 @@ model User {
   name         String?
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
+  leads        Lead[]
 }
 
 model Lead {
@@ -34,8 +35,12 @@ model Lead {
   message   String
   status    LeadStatus @default(NEW)
   createdAt DateTime   @default(now())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
 }
 
 model Service {
@@ -48,6 +53,22 @@ model Service {
   order       Int      @default(0)
   published   Boolean  @default(true)
   updatedAt   DateTime @updatedAt
+
+  @@index([published, order])
+}
+
+model Tier {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  price     String
+  cadence   String
+  blurb     String
+  features  String[]
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  updatedAt DateTime @updatedAt
 
   @@index([published, order])
 }
