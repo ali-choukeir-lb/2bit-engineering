@@ -138,16 +138,16 @@ src/
 │   ├── contact/               # Standalone contact form (also nav target)
 │   ├── services/              # Public services list
 │   ├── portfolio/             # Public index + [slug] case study
-│   ├── admin/                 # requireAdmin: overview, leads, services, portfolio
-│   └── api/                   # auth, signup, news, contact, leads, services, portfolio
-├── components/                # Nav, Footer, Hero, NewsStrip, forms, cards
-│   └── admin/                 # LeadsTable, ServiceEditor, PortfolioEditor
+│   ├── admin/                 # requireAdmin: overview, leads, services, pricing, portfolio
+│   └── api/                   # auth, signup, news, contact, leads, services, tiers, portfolio
+├── components/                # Nav, Footer (contact info + founders), Hero, NewsStrip, forms, cards
+│   └── admin/                 # LeadsTable, ServiceEditor, TierEditor, PortfolioEditor
 └── lib/
     ├── prisma.ts              # PrismaClient singleton
     ├── auth.ts                # NextAuth v5 (Credentials provider)
     ├── authz.ts               # requireUser / requireAdmin helpers
     ├── news.ts                # Server-only NewsAPI fetch + 15-min cache
-    └── validators.ts          # Zod schemas (incl. leadUpdateSchema)
+    └── validators.ts          # Zod schemas (incl. leadUpdateSchema, tierSchema)
 
 prisma/
 ├── schema.prisma              # Data model — source of truth
@@ -188,11 +188,14 @@ You ran `migrate dev` when the schema diverged from the migrations. For a clean 
 **Prisma Client types not showing in the editor**
 Run `npx prisma generate`. It's also triggered automatically by `npm install`.
 
+**`npx prisma generate` fails with `EPERM ... query_engine-windows.dll.node` on Windows**
+A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding the engine DLL. In PowerShell: `Get-Process node` to find them, `Stop-Process -Id <id> -Force` to kill, then clear leftover temp files in `node_modules\.prisma\client\` matching `*.tmp*`, and retry. See `MEMORY.md` notes if Claude Code is configured.
+
 ---
 
 ## Status
 
-**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, portfolio CRUD).
+**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons).
 
 **Next:** VPS deploy notes (PM2/Nginx/Let's Encrypt) and the Masar-style home-page blueprint rebuild — that's where the final visual polish lands across the whole site. See [HANDOFF.md §9](HANDOFF.md) for the full pending list.
 

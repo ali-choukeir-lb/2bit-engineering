@@ -58,8 +58,10 @@ All of these were confirmed with the owner — do not swap without asking.
 │   └── js/{main,api,login}.js
 ├── prisma/
 │   ├── schema.prisma           # written (see §6)
-│   ├── migrations/             # 20260420202503_init applied
-│   └── seed.ts                 # runs via `npm run db:seed`
+│   ├── migrations/             # 20260420202503_init,
+│   │                           # 20260426232727_add_lead_user_relation,
+│   │                           # 20260426233554_add_tier_model — all applied
+│   └── seed.ts                 # runs via `npm run db:seed` (admin + services + tiers + portfolio)
 └── src/
     ├── app/
     │   ├── layout.tsx          # Nav + main + Footer
@@ -73,26 +75,28 @@ All of these were confirmed with the owner — do not swap without asking.
     │   ├── portfolio/
     │   │   ├── page.tsx        # public portfolio index
     │   │   └── [slug]/page.tsx # case study detail
-    │   ├── admin/              # requireAdmin layout + overview/leads/services/portfolio
+    │   ├── admin/              # requireAdmin layout + overview/leads/services/pricing/portfolio
     │   └── api/
     │       ├── auth/[...nextauth]/route.ts
     │       ├── signup/route.ts
     │       ├── news/route.ts
-    │       ├── contact/route.ts
+    │       ├── contact/route.ts        # attaches userId when caller is signed in
     │       ├── leads/route.ts + leads/[id]/route.ts
     │       ├── services/route.ts + services/[id]/route.ts
+    │       ├── tiers/route.ts + tiers/[id]/route.ts
     │       └── portfolio/route.ts + portfolio/[id]/route.ts
     ├── components/
     │   ├── Nav.tsx             # async server component; auth-aware
-    │   ├── Footer.tsx
+    │   ├── Footer.tsx          # contact info (email/phone/location), founders, social icons
     │   ├── Hero.tsx
     │   ├── NewsStrip.tsx       # client, pointer-drag custom scrollbar
-    │   ├── LoginForm.tsx + SignupForm.tsx
+    │   ├── LoginForm.tsx + SignupForm.tsx        # LoginForm routes by role after sign-in
     │   ├── ContactForm.tsx     # client form → /api/contact
     │   ├── ServiceCard.tsx + PortfolioCard.tsx
     │   └── admin/
     │       ├── LeadsTable.tsx        # status updates + delete
     │       ├── ServiceEditor.tsx     # CRUD UI
+    │       ├── TierEditor.tsx        # CRUD UI for pricing tiers
     │       └── PortfolioEditor.tsx   # CRUD UI
     └── lib/
         ├── prisma.ts           # PrismaClient singleton
@@ -235,6 +239,7 @@ model User {
   name         String?
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
+  leads        Lead[]
 }
 
 model Lead {
@@ -244,8 +249,28 @@ model Lead {
   message   String
   status    LeadStatus @default(NEW)
   createdAt DateTime   @default(now())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+}
+
+model Tier {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  price     String
+  cadence   String
+  blurb     String
+  features  String[]
+  featured  Boolean  @default(false)
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@index([published, order])
 }
 
 model Service {
@@ -279,7 +304,9 @@ model Portfolio {
 }
 ```
 
-The matching seed script (`prisma/seed.ts`) is already written — it seeds the first admin (bcrypt hash via `SEED_ADMIN_*` env vars), 3 services, and 1 sample portfolio entry. It has been run against the local DB.
+The matching seed script (`prisma/seed.ts`) is already written — it seeds the first admin (bcrypt hash via `SEED_ADMIN_*` env vars), 3 services, **3 pricing tiers (Starter/Growth/Custom, with Growth featured)**, and 1 sample portfolio entry. It has been run against the local DB.
+
+**Lead.userId backfill** — when a signed-in user opens `/dashboard`, the page first runs `prisma.lead.updateMany({ where: { userId: null, email: user.email }, data: { userId: user.id } })` to claim any pre-existing leads that match the user's email. New leads submitted via `/api/contact` while signed in are attached to `userId` directly.
 
 ---
 
@@ -319,7 +346,10 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - `src/lib/auth.ts` — NextAuth v5 config, Credentials provider, bcrypt compare, JWT strategy, module-augmented Session/JWT with `id` + `role`
 - `src/lib/authz.ts` — `requireUser()`, `requireAdmin()`, `getOptionalUser()`
 - `src/lib/news.ts` — `server-only`, 15-min in-memory cache, reads `NEWSAPI_KEY` from env
-- `src/lib/validators.ts` — Zod schemas: `signupSchema`, `loginSchema`, `contactSchema`, `serviceSchema`, `portfolioSchema`
+- `src/lib/validators.ts` — Zod schemas: `signupSchema`, `loginSchema`, `contactSchema`, `serviceSchema`, `portfolioSchema`, `tierSchema`, `leadUpdateSchema`
+
+### Footer (post-Step 6 polish — done)
+- `src/components/Footer.tsx` rebuilt as a 3-column glass layout: brand column (name + tagline + social icons placeholder), founders column (driven by a `founders` array of `{ name, role }`), and contact column (email/phone/location with icon badges; `mailto:`/`tel:` links). Bottom bar holds copyright. Edit values inline at the top of the file — `contact`, `founders`, and `socials` constants are surfaced near the imports for trivial swap-out.
 
 ### Legacy preserved
 - Full old prototype moved into `legacy/` (not deleted) so any missed styling or behavior can still be referenced while porting.
@@ -335,7 +365,8 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - `src/app/api/auth/[...nextauth]/route.ts` exports `GET`/`POST` from `auth.ts` handlers
 - `src/app/api/signup/route.ts` validates with `signupSchema`, rejects duplicate emails, bcrypt hash cost 12
 - `/login` + `/signup` pages with `LoginForm.tsx` / `SignupForm.tsx` (client forms, success/error states)
-- `/dashboard` calls `requireUser()`, shows signed-in user info
+- **Role-based post-login redirect** — `LoginForm` calls `getSession()` after a successful sign-in and routes admins to `/admin`, regular users to `/dashboard`. An explicit `?callbackUrl=` (set by middleware bouncing from a protected route) is honored over the role default.
+- `/dashboard` calls `requireUser()`, shows signed-in user info, **lists the user's inquiries** (status badge, timestamp, full message). Backfills `userId` on prior leads that match the user's email.
 
 ### News proxy (Step 3 — done)
 - `src/app/api/news/route.ts` — server-only NewsAPI proxy. Network tab on `/` shows only `/api/news`; `NEWSAPI_KEY` never leaves the server.
@@ -346,18 +377,20 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - `ServiceCard.tsx`, `PortfolioCard.tsx` shared between public pages and (eventually) home-page sections
 
 ### Contact form (Step 5 — done)
-- `src/app/api/contact/route.ts` — public `POST`, validates with `contactSchema`, inserts a `Lead` with `status: NEW`
+- `src/app/api/contact/route.ts` — public `POST`, validates with `contactSchema`, inserts a `Lead` with `status: NEW`. **If the caller is signed in, attaches `userId` so the lead shows up on the user's dashboard immediately.**
 - `src/components/ContactForm.tsx` — client form (name/email/message), pending state, thank-you success state with reset
 - `src/app/contact/page.tsx` — thin glass-card page; same `ContactForm` will drop into the home-page `#contact` section when the blueprint home page is built
 
 ### Admin dashboard (Step 6 — done)
-- `src/app/admin/layout.tsx` calls `requireAdmin()` (signed-out → `/login`, non-admin → `/dashboard`); glass side-nav for Overview / Leads / Services / Portfolio
-- `src/app/admin/page.tsx` — overview cards (new leads, services, portfolio counts; published vs total)
+- `src/app/admin/layout.tsx` calls `requireAdmin()` (signed-out → `/login`, non-admin → `/dashboard`); glass side-nav for Overview / Leads / Services / **Pricing** / Portfolio
+- `src/app/admin/page.tsx` — overview cards (new leads, services, **pricing tiers**, portfolio counts; published vs total)
 - `src/app/admin/leads/page.tsx` + `LeadsTable.tsx` — expandable rows; mark READ / archive / delete
 - `src/app/admin/services/page.tsx` + `ServiceEditor.tsx` — list + create/edit/delete; features as newline-separated input
+- `src/app/admin/pricing/page.tsx` + `TierEditor.tsx` — list + create/edit/delete pricing tiers; features as newline-separated input; `featured` and `published` toggles
 - `src/app/admin/portfolio/page.tsx` + `PortfolioEditor.tsx` — same shape; tech as comma-separated input; published/draft toggle
 - New `/api/leads` (GET) + `/api/leads/[id]` (PATCH for status, DELETE), gated by `requireAdmin`
-- New `leadUpdateSchema` in `validators.ts`
+- New `/api/tiers` (GET, POST) + `/api/tiers/[id]` (PATCH, DELETE), gated by `requireAdmin`; new `tierSchema` in `validators.ts`
+- Home page `/#pricing` section now reads tiers from the DB (`prisma.tier.findMany({ where: { published: true }, orderBy: order asc })`) instead of the previous hardcoded array — admin edits show up after the next request
 
 ---
 
@@ -375,11 +408,17 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 8 | Portfolio public pages + API | `src/app/portfolio/page.tsx`, `src/app/portfolio/[slug]/page.tsx`, `src/components/PortfolioCard.tsx`, `src/app/api/portfolio/route.ts`, `src/app/api/portfolio/[id]/route.ts` | ✅ done |
 | 9 | Contact form + API | `src/app/contact/page.tsx`, `src/components/ContactForm.tsx`, `src/app/api/contact/route.ts` | ✅ done |
 | 10 | Admin dashboard | `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/app/admin/leads/page.tsx`, `src/app/admin/services/page.tsx`, `src/app/admin/portfolio/page.tsx`, `src/components/admin/{LeadsTable,ServiceEditor,PortfolioEditor}.tsx`, `src/app/api/leads/*` | ✅ done |
+| 10a | Per-user inquiries on dashboard | `Lead.userId` migration, `src/app/dashboard/page.tsx`, `src/app/api/contact/route.ts` updated | ✅ done |
+| 10b | Role-based login redirect (admin → `/admin`) | `src/components/LoginForm.tsx` | ✅ done |
+| 10c | Admin pricing-tier CRUD + DB-driven `/#pricing` section | `Tier` migration, `src/app/admin/pricing/page.tsx`, `src/components/admin/TierEditor.tsx`, `src/app/api/tiers/*`, `tierSchema`, seed update, `src/app/page.tsx` reads from DB | ✅ done |
+| 10d | Footer rebuild (contact info + founders + social icons) | `src/components/Footer.tsx` | ✅ done |
 | 11 | README with setup + deploy notes | rewrite `README.md` | ✅ setup done, deploy pending |
 | 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
 | 13 | Home-page blueprint rebuild (Masar-style scrolling sections: Services / About / Pricing / FAQ / Testimonials / Newsletter / Contact) — final visual polish lives here | rewrite `src/app/page.tsx` + new section components | pending |
 | 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
 | 15 | Email notification on new lead (Resend/SMTP) | extend `/api/contact/route.ts` | out of scope per §13 |
+| 16 | Newsletter subscribe (`#newsletter` block in blueprint) — needs `Subscriber` table or third-party | new model + `/api/subscribe` route + form | pending (waits on Step 13) |
+| 17 | Real social handles + business contact info in footer (currently placeholders) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
 
 ---
 
@@ -430,6 +469,24 @@ Notes from install:
 5. ✅ `/admin/portfolio` + `PortfolioEditor.tsx` — list + create/edit/delete; tech as comma-separated input.
 6. ✅ New `/api/leads` (GET) and `/api/leads/[id]` (PATCH/DELETE) routes; new `leadUpdateSchema` in `validators.ts`.
 
+### Step 6a — Per-user inquiries + role-aware login redirect ✅ DONE (2026-04-26)
+1. ✅ Migration `20260426232727_add_lead_user_relation` — added optional `Lead.userId` with `onDelete: SetNull`, `User.leads` back-relation, and supporting indexes (`(userId, createdAt)`, `(email, createdAt)`).
+2. ✅ `/api/contact/route.ts` reads the session and writes `userId` on the lead when the submitter is signed in. Anonymous submissions still work (`userId` stays null).
+3. ✅ `/dashboard/page.tsx` runs a `prisma.lead.updateMany` backfill (claim leads where `userId IS NULL AND email = user.email`) on each request, then renders the user's leads with status badge + timestamp + message.
+4. ✅ `LoginForm.tsx` calls `getSession()` after sign-in and routes admins to `/admin`, non-admins to `/dashboard`. Explicit `?callbackUrl=` query param is respected first (preserves the bounced-from-protected-page flow).
+
+### Step 6b — Admin pricing-tier CRUD ✅ DONE (2026-04-26)
+1. ✅ Migration `20260426233554_add_tier_model` — new `Tier` table (slug unique, name, price, cadence, blurb, features `String[]`, featured/published bools, order int, updatedAt).
+2. ✅ `tierSchema` in `validators.ts`.
+3. ✅ `/api/tiers` (GET/POST) and `/api/tiers/[id]` (PATCH/DELETE), gated by `requireAdmin`-equivalent session check; P2002 → 409, P2025 → 404.
+4. ✅ `/admin/pricing/page.tsx` + `TierEditor.tsx` mirror the Service editor pattern. Sidebar nav and overview-card list updated to include Pricing.
+5. ✅ Home page `tiers` array deleted; `src/app/page.tsx` now `prisma.tier.findMany({ where: { published: true }, orderBy: order asc })`.
+6. ✅ Seed updated to upsert Starter / Growth (featured) / Custom — preserves the original copy.
+
+### Step 6c — Footer rebuild ✅ DONE (2026-04-26)
+1. ✅ `Footer.tsx` rebuilt with brand + tagline + social icons (GitHub / LinkedIn / X — currently `href="#"` placeholders), founders column (driven by an inline `founders` array), and contact column with `mailto:`/`tel:` links and a location row. All values surface as `const` arrays/objects at the top of the file for trivial editing.
+2. **Pending owner input:** real social URLs + the actual business email. The current `contact.email` (`"2-bit-engineering.com"`) is missing the `@`/local-part — `mailto:` will be malformed until corrected.
+
 ### Step 7 — Deploy notes (PENDING)
 1. Append to `README.md`: VPS deploy notes (Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in the release script, environment-variable management on the host).
 
@@ -469,9 +526,10 @@ Delete `legacy/` once every visual has been confirmed to match.
 - `npm run dev`, visit `/`, `/services`, `/portfolio`, `/contact` — all render.
 - Network tab on `/` shows only `/api/news` — no direct NewsAPI calls.
 - `/signup` creates a user → redirects to `/login` → `/dashboard` reachable only when signed in.
-- Seeded admin logs in → `/admin` loads; regular user gets redirected.
+- Seeded admin logs in → **redirected straight to `/admin`** (not `/dashboard`); regular user logs in → `/dashboard`. Hitting `/admin` as a non-admin still bounces to `/dashboard`.
 - `/admin/services` create → new item shows on `/services`. Same for portfolio.
-- Submit `/contact` → row lands in `/admin/leads` with `NEW`.
+- `/admin/pricing` create / edit / `featured` toggle → next request to `/#pricing` reflects the change. Unpublishing a tier hides it from the home page.
+- Submit `/contact` while signed in → row lands in `/admin/leads` AND on the submitter's `/dashboard` immediately. Submit while signed out, then sign up with the same email → the prior lead appears on the dashboard after the next visit (backfill).
 - `npm run build` passes clean.
 - `prisma migrate deploy` runs on VPS, app boots under PM2/systemd, domain serves over HTTPS.
 
