@@ -55,6 +55,8 @@ Then fill in:
 | `AUTH_SECRET` | Run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `AUTH_URL` | `http://localhost:3000` for dev |
 | `NEWSAPI_KEY` | Free key from [newsapi.org](https://newsapi.org) — powers the home-page tech-news strip |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Gmail account that sends signup verification codes (and future password-reset emails). Set the sender Gmail to use 2-Step Verification, then create an [App password](https://myaccount.google.com/apppasswords) and paste the 16-char value here. **Optional in dev** — leave both empty to log codes to the server console instead. Free Gmail caps at ~500 sends/day. |
+| `EMAIL_FROM` | Optional. Defaults to `GMAIL_USER`. Use a `"Display Name <address>"` string to control the From header, e.g. `2-bit Engineering <noreply@gmail.com>`. |
 | `SEED_ADMIN_*` | Defaults are fine for dev; change `SEED_ADMIN_PASSWORD` before running seed if you care |
 
 `.env` is gitignored — never commit real secrets.
@@ -195,15 +197,14 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 
 ## Status
 
-**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons), **Masar-style home-page blueprint** (Hero + Services + About/Why-us + Portfolio + Pricing + FAQ + Testimonials + News + Newsletter + Contact, all on a single scrolling home page driven by Prisma data and the existing card/form components), **mobile burger nav** (top-anchored glass-card dropdown below `lg`), **marketplace placeholder surface** (public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder structured to evolve into the real listings editor — sidebar entry and overview card included).
+**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons), **Masar-style home-page blueprint** (Hero + Services + About/Why-us + Portfolio + Pricing + FAQ + Testimonials + News + Newsletter + Contact, all on a single scrolling home page driven by Prisma data and the existing card/form components), **mobile burger nav** (top-anchored glass-card dropdown below `lg`), **marketplace placeholder surface** (public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder structured to evolve into the real listings editor — sidebar entry and overview card included), **email verification on signup** (Gmail SMTP via nodemailer using a Google App Password + `VerificationToken` model + 6-digit code emailed to the user; new `/verify` page with email + code form; login blocked until verified, with resend + "Enter code" deep-link on `/login`. Gmail credentials are optional in dev — `src/lib/email.ts` falls back to logging the code to the server console).
 
 **Next (priority order):**
-1. **Email verification on signup** — Resend (or equivalent) transactional sender + `VerificationToken` model + verify endpoint + block unverified login. **Foundational for the planned tech-tools marketplace** (see §1 of [HANDOFF.md](HANDOFF.md)): verified emails are load-bearing for receipts, account recovery, and fraud control once real customers land in the User table. Same sender plumbing also unlocks password reset and newsletter broadcasts.
-2. **Password reset** — reuses Step 1's token table + sender; "Forgot password?" on `/login`, request + reset routes.
-3. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts/checkout/payments are explicitly deferred.
-4. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
-5. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
-6. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
-7. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
+1. **Password reset** — reuses the email-verification token infrastructure + Resend sender; "Forgot password?" on `/login`, request + reset routes.
+2. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts/checkout/payments are explicitly deferred.
+3. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
+4. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
+5. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
+6. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
 
 See [HANDOFF.md §9](HANDOFF.md) for the full pending table and [§10](HANDOFF.md) for step-by-step plans.

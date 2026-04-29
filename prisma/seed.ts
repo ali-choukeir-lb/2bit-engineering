@@ -9,12 +9,21 @@ async function main() {
   const name = process.env.SEED_ADMIN_NAME ?? "Site Admin";
 
   const passwordHash = await bcrypt.hash(password, 12);
+  const now = new Date();
   const admin = await prisma.user.upsert({
     where: { email },
-    update: { role: "ADMIN", name, passwordHash },
-    create: { email, name, role: "ADMIN", passwordHash },
+    update: { role: "ADMIN", name, passwordHash, emailVerified: now },
+    create: { email, name, role: "ADMIN", passwordHash, emailVerified: now },
   });
   console.log(`Admin ready: ${admin.email}`);
+
+  const backfilled = await prisma.user.updateMany({
+    where: { emailVerified: null },
+    data: { emailVerified: now },
+  });
+  if (backfilled.count > 0) {
+    console.log(`Backfilled emailVerified on ${backfilled.count} pre-existing user(s).`);
+  }
 
   await prisma.service.upsert({
     where: { slug: "web-development" },

@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validators";
+import { generateVerificationCode, sendVerificationEmail } from "@/lib/email";
+
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -32,9 +35,20 @@ export async function POST(req: Request) {
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await prisma.user.create({
-    data: { email, passwordHash, name, role: "USER" },
+    data: { email, passwordHash, name, role: "USER", emailVerified: null },
     select: { id: true, email: true, name: true, role: true },
   });
+
+  const code = generateVerificationCode();
+  await prisma.verificationToken.create({
+    data: {
+      identifier: email,
+      token: code,
+      expires: new Date(Date.now() + TOKEN_TTL_MS),
+    },
+  });
+
+  await sendVerificationEmail(email, code);
 
   return NextResponse.json({ user }, { status: 201 });
 }

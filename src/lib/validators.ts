@@ -70,6 +70,18 @@ export const leadUpdateSchema = z.object({
   status: z.enum(["NEW", "READ", "ARCHIVED"]),
 });
 
+export const verifyResendSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const verifyCodeSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "code must be 6 digits"),
+});
+
 export type ContactInput = z.infer<typeof contactSchema>;
 export type ServiceInput = z.infer<typeof serviceSchema>;
 export type PortfolioInput = z.infer<typeof portfolioSchema>;

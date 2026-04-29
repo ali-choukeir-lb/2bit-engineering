@@ -23,7 +23,7 @@ export default function SignupForm() {
       });
 
       if (res.ok) {
-        router.push("/login?registered=1");
+        router.push(`/verify?email=${encodeURIComponent(email)}`);
         return;
       }
 
