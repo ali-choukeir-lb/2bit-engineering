@@ -392,6 +392,26 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - New `/api/tiers` (GET, POST) + `/api/tiers/[id]` (PATCH, DELETE), gated by `requireAdmin`; new `tierSchema` in `validators.ts`
 - Home page `/#pricing` section now reads tiers from the DB (`prisma.tier.findMany({ where: { published: true }, orderBy: order asc })`) instead of the previous hardcoded array — admin edits show up after the next request
 
+### Home-page blueprint (Step 8 — done)
+- `src/app/page.tsx` rebuilt as a single scrolling Masar-style page with anchor sections: `#services`, `#about`, `#portfolio`, `#pricing`, `#faq`, `#testimonials`, `#news`, `#newsletter`, `#contact`
+- Data-driven sections read from Prisma in the server component: services, portfolio (top 6, "See all projects" → `/portfolio`), and pricing tiers — all filtered by `published` and ordered by `order asc`
+- Static-content arrays live at the top of the page module: `features` (Why-us grid), `faqItems` (accordion), `testimonials` (figure grid)
+- New `src/components/sections/Faq.tsx` accordion drives the FAQ section
+- News strip is reused inside `#news`; `ContactForm` is reused inside `#contact`; `ServiceCard` and `PortfolioCard` are reused for their respective grids
+- `#newsletter` block has the polished UI (subscribe input + button + fallback link to `#contact`); the form currently posts to `#contact` because the backend (Step 16 / `Subscriber` table + `/api/subscribe`) is still pending
+- Visual polish (typography, glass cards, eyebrow labels, spacing rhythm) is now applied site-wide — admin scaffolding pages inherit the same tokens
+
+### Mobile burger navigation (done 2026-04-29)
+- `src/components/Nav.tsx` — desktop link list is `hidden lg:flex`; below `lg` the burger renders. Sign-out is now a top-level `signOutAction` server action so it can be passed as a prop into the client menu without losing the `redirectTo: "/"` behavior.
+- `src/components/MobileMenu.tsx` (client) — burger button + top-anchored glass-card dropdown (positioned `top-16` under the sticky header, centered with `max-w-[1200px]`, `rounded-2xl` + `shadow-xl`). Closes on Esc / link click / backdrop click / X button. Body-scroll lock while open, ARIA `dialog`/`aria-expanded`/`aria-controls` wired.
+
+### Marketplace placeholder surface (done 2026-04-29)
+- `src/app/marketplace/page.tsx` — public Coming-soon page. State-aware footer card: signed-out users see "Sign in" (`/login?callbackUrl=/marketplace`) + "Create account"; signed-in `USER`s see "You're on the list, {name}" with a back-to-dashboard link. **`ADMIN`s are redirected immediately to `/admin/marketplace`** (`redirect()` from `next/navigation`) so they never land on the public coming-soon UI.
+- `src/components/Nav.tsx` — `Marketplace` link added between Pricing and FAQ (and surfaced in the mobile dropdown).
+- `src/app/admin/marketplace/page.tsx` — admin placeholder. Two `glass-surface` cards: **Status** (explains no listings model exists yet, links to the public page in a new tab) and **What will live here** (descriptive grid of the future sub-sections: Listings, Categories, Featured items, Settings/live-vs-coming-soon toggle). Page shell mirrors `ServiceEditor` / `TierEditor` / `PortfolioEditor` so the real editor lands as a drop-in.
+- `src/app/admin/layout.tsx` — sidebar gets a Marketplace entry under Portfolio.
+- `src/app/admin/page.tsx` — overview card grid gains a fifth "Marketplace — `—` — Not yet built" card linking to the placeholder. The `cards` array is now typed `value: number | string` to accommodate the dash.
+
 ---
 
 ## 9. What's Pending
@@ -414,11 +434,15 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 10d | Footer rebuild (contact info + founders + social icons) | `src/components/Footer.tsx` | ✅ done |
 | 11 | README with setup + deploy notes | rewrite `README.md` | ✅ setup done, deploy pending |
 | 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
-| 13 | Home-page blueprint rebuild (Masar-style scrolling sections: Services / About / Pricing / FAQ / Testimonials / Newsletter / Contact) — final visual polish lives here | rewrite `src/app/page.tsx` + new section components | pending |
+| 13 | Home-page blueprint rebuild (Masar-style scrolling sections: Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact) — final visual polish lives here | `src/app/page.tsx`, `src/components/sections/Faq.tsx` | ✅ done |
 | 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
 | 15 | Email notification on new lead (Resend/SMTP) | extend `/api/contact/route.ts` | out of scope per §13 |
-| 16 | Newsletter subscribe (`#newsletter` block in blueprint) — needs `Subscriber` table or third-party | new model + `/api/subscribe` route + form | pending (waits on Step 13) |
-| 17 | Real social handles + business contact info in footer (currently placeholders) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
+| 16 | Newsletter subscribe — UI block is built and styled inside `/#newsletter`; the form currently posts to `#contact` because the backend isn't wired yet. Needs `Subscriber` table or third-party. | new model + `/api/subscribe` route + bind the existing form | pending |
+| 17 | Real social handles + business contact info in footer (currently placeholders; `contact.email = "2-bit-engineering.com"` is missing the local part so `mailto:` is malformed) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
+| 18 | Marketplace placeholder — public Coming-soon page + admin redirect + admin stub + sidebar/overview entries | `src/app/marketplace/page.tsx`, `src/app/admin/marketplace/page.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/components/Nav.tsx` (+ `MobileMenu.tsx`) | ✅ done |
+| 19 | **Email verification on signup** — Resend transactional sender + `VerificationToken` model + verify endpoint + block unverified login. Sender plumbing also unlocks password reset (#20), newsletter broadcasts (#16), and marketplace receipts (#21). Foundational for the planned marketplace per §1. | new `RESEND_API_KEY` env, schema migration (`User.emailVerified`, `VerificationToken`), `src/lib/email.ts`, `src/app/api/signup/route.ts` update, `src/app/api/verify/[token]/route.ts`, `src/app/verify/page.tsx`, `lib/auth.ts` `authorize` block, `LoginForm.tsx` resend-link + `?verified=1` toast | pending |
+| 20 | **Password reset** — "Forgot password?" link on `/login`, request route mints a token + emails the link, reset page consumes the token and rehashes. Reuses #19's token table + sender. | `src/app/forgot/page.tsx`, `src/app/api/password/forgot/route.ts`, `src/app/reset/page.tsx`, `src/app/api/password/reset/route.ts`, `LoginForm.tsx` link | pending (waits on #19) |
+| 21 | **Marketplace listings** — `Listing` model + admin CRUD editor (drops into the existing `/admin/marketplace` shell) + Live-mode flag that flips public `/marketplace` from Coming-soon to a real listings grid. Carts/checkout/payments are explicitly deferred. | schema migration, `validators.ts` (`listingSchema`), `src/app/api/marketplace/route.ts` + `[id]/route.ts`, `src/components/admin/MarketplaceEditor.tsx`, rewrite `src/app/admin/marketplace/page.tsx`, rewrite `src/app/marketplace/page.tsx` for Live mode | pending (waits on #19 for verified-customer hygiene) |
 
 ---
 
@@ -490,20 +514,86 @@ Notes from install:
 ### Step 7 — Deploy notes (PENDING)
 1. Append to `README.md`: VPS deploy notes (Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in the release script, environment-variable management on the host).
 
-### Step 8 — Home-page blueprint (PENDING — design-heavy)
-The home page is currently `<Hero/>` + `<NewsStrip/>`. The Masar-style blueprint replaces it with a single scrolling page containing all marketing sections:
-- `#services` — uses existing `ServiceCard.tsx`
-- `#about` / "Why us" — features grid
-- `#pricing` — tier cards
-- `#faq` — accordion
-- `#testimonials` — carousel or grid
-- `#contact` — drops in the existing `ContactForm.tsx`
-- `#newsletter` — subscribe form (needs new `Subscriber` table or third-party integration)
+### Step 8 — Home-page blueprint ✅ DONE (2026-04-29)
+The home page is now a single Masar-style scrolling marketing page. `src/app/page.tsx` is a server component that fetches `services` / `portfolio` (top 6) / `tiers` from Prisma in parallel and renders the full blueprint:
+- `#services` — `ServiceCard.tsx` grid (DB-driven, `published` only)
+- `#about` / "Why us" — `features` grid (in-file array of 6 cards)
+- `#portfolio` — `PortfolioCard.tsx` grid + "See all projects" → `/portfolio`
+- `#pricing` — DB-driven tier cards (featured-tier ring + "Most picked" badge)
+- `#faq` — accordion via new `src/components/sections/Faq.tsx`
+- `#testimonials` — figure grid (in-file array)
+- `#news` — reuses `NewsStrip.tsx`
+- `#newsletter` — UI block built and styled; **form posts to `#contact` for now** because the `/api/subscribe` backend (Step 16) isn't wired yet
+- `#contact` — copy column + reused `ContactForm.tsx` inside a glass card
 
-This is where the **final visual polish** lives — the admin and portfolio pages today are deliberately plain scaffolding and will be restyled to match once the blueprint sets the visual standard.
+Visual polish (eyebrow labels, glass cards, typography rhythm, spacing) is now the site-wide standard — admin pages inherit the same tokens and don't need a separate restyle pass anymore.
 
 ### Step 9 — Portfolio image upload (PENDING — quality-of-life)
 Admin currently only accepts a pasted image URL. For a usable v1.5, add `/api/upload` (writing to `/public/uploads` or a third party like Cloudinary/S3) and a file picker on `PortfolioEditor.tsx`. Current `imageUrl` stays a string column, just gets populated by the upload response.
+
+### Step 10 — Marketplace placeholder ✅ DONE (2026-04-29)
+1. ✅ `src/app/marketplace/page.tsx` — public Coming-soon page (state-aware CTA for signed-out vs signed-in users); admins auto-redirect to `/admin/marketplace`.
+2. ✅ `src/components/Nav.tsx` — `Marketplace` link added (visible in both desktop list and mobile dropdown).
+3. ✅ `src/app/admin/marketplace/page.tsx` — placeholder content (Status + "What will live here" grid). Page shell mirrors the existing admin editors so the real editor in Step 13 is a drop-in.
+4. ✅ `src/app/admin/layout.tsx` — sidebar entry under Portfolio.
+5. ✅ `src/app/admin/page.tsx` — overview card "Marketplace — `—` — Not yet built"; `cards` array typed `value: number | string`.
+
+### Step 11 — Email verification on signup (PENDING — foundational for the marketplace)
+The User table is being built as the customer base for the planned tech-tools marketplace (§1). Verified emails are needed for receipts, password reset, account recovery, and fraud control before real customers land in it. Same sender plumbing later powers password reset (Step 12), the newsletter (Step 16), and marketplace receipts (Step 13).
+
+1. **Pick a transactional sender — recommended Resend** (free tier ~3k/mo, simple Next.js story). Add `RESEND_API_KEY` to `.env` and `.env.example`. Alternative: SES/Mailgun if Resend's deliverability isn't acceptable in the deploy region.
+2. **Schema migration** — add `User.emailVerified DateTime?` and a `VerificationToken` model:
+   ```prisma
+   model VerificationToken {
+     identifier String   // user email
+     token      String   @unique
+     expires    DateTime
+     @@unique([identifier, token])
+   }
+   ```
+   (matches Auth.js conventions so the model can be reused if we later add OAuth providers.)
+3. `src/lib/email.ts` — server-only `sendVerificationEmail(to, token)` helper. Reads `RESEND_API_KEY`, fails open with a logged warning so signup doesn't 500 if the sender is briefly down.
+4. `src/app/api/signup/route.ts` — create user with `emailVerified: null`, generate a 32-byte token, persist in `VerificationToken` with a 24h expiry, send the email, return success regardless of email-send status (avoid leaking which emails exist).
+5. **Verify endpoint** — `src/app/api/verify/[token]/route.ts` (or a `/verify` page that calls it). Look up token → check expiry → set `User.emailVerified = now()` → delete the token → redirect to `/login?verified=1`.
+6. **Block unverified login** — in `src/lib/auth.ts` `authorize()`, reject users where `emailVerified === null` with a stable error code. `LoginForm.tsx` reads the `?verified=1` query for a success toast and the rejection error to render a "Resend verification email" link (calls a new `/api/verify/resend` route — generates a fresh token if one isn't pending).
+7. **Validators** — `signupSchema` unchanged; new `verifyResendSchema` (just `email`) in `validators.ts`.
+
+### Step 12 — Password reset (PENDING — shares Step 11 infra)
+1. Reuse `VerificationToken` (or add a sibling `PasswordResetToken` model if cleaner — same shape) and the Resend sender from Step 11.
+2. `LoginForm.tsx` — "Forgot password?" link below the password field → `/forgot`.
+3. `src/app/forgot/page.tsx` + `src/app/api/password/forgot/route.ts` — accept email, mint a 1h-expiry token, email a reset link, return generic success either way (don't leak account existence).
+4. `src/app/reset/page.tsx` + `src/app/api/password/reset/route.ts` — consume token (check expiry, delete on success), set new bcrypt hash (cost 12, same as signup), redirect to `/login?reset=1`.
+
+### Step 13 — Marketplace listings (PENDING — design + data work)
+Turns the Coming-soon shell shipped in Step 10 into a real product surface. Carts / checkout / payments / seller accounts are **explicitly deferred** — listings start as read-only catalog content, owned and edited by the admin only.
+
+1. **Schema** — `Listing` model:
+   ```prisma
+   model Listing {
+     id          String   @id @default(cuid())
+     slug        String   @unique
+     title       String
+     summary     String
+     description String
+     priceCents  Int      // 0 for "contact for pricing" / free
+     currency    String   @default("USD")
+     imageUrl    String?
+     tags        String[]
+     featured    Boolean  @default(false)
+     published   Boolean  @default(false)
+     order       Int      @default(0)
+     createdAt   DateTime @default(now())
+     updatedAt   DateTime @updatedAt
+     @@index([published, order])
+   }
+   ```
+   (Optional `Category` model can be added later without a breaking change — listings just gain a nullable `categoryId`.)
+2. `validators.ts` — `listingSchema` mirrored on the existing `serviceSchema`/`portfolioSchema` shape. Re-uses the `slugSchema` regex.
+3. **API** — `src/app/api/marketplace/route.ts` (GET public; POST admin) + `src/app/api/marketplace/[id]/route.ts` (PATCH/DELETE admin). Same `requireAdmin` guard + Zod validation pattern as `tiers`/`services`.
+4. **Admin editor** — `src/components/admin/MarketplaceEditor.tsx` modelled on `TierEditor.tsx` (list + create/edit/delete; tags as comma-separated; featured + published toggles; price input in cents-friendly UX). Rewrite `src/app/admin/marketplace/page.tsx` to render it — the placeholder's outer page shell stays the same.
+5. **Public Live mode** — rewrite `src/app/marketplace/page.tsx` to query `prisma.listing.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { order: "asc" }] })` and render a card grid. Keep the admin redirect from Step 10 untouched. Ship a Live-vs-Coming-soon flag (`MARKETPLACE_LIVE` env var or a `Settings` model row) so the page can stay Coming-soon until the catalog is seeded.
+6. **Admin overview** — replace the `—` / "Not yet built" card with real `Listing` count + `published` count, mirroring the other admin cards.
+7. **Out of scope (deferred to a future step):** carts, checkout, Stripe/PayPal integration, order history, seller/multi-vendor support, customer reviews. This step delivers a curated read-only catalog only.
 
 ---
 

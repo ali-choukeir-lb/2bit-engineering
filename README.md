@@ -195,8 +195,15 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 
 ## Status
 
-**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons).
+**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons), **Masar-style home-page blueprint** (Hero + Services + About/Why-us + Portfolio + Pricing + FAQ + Testimonials + News + Newsletter + Contact, all on a single scrolling home page driven by Prisma data and the existing card/form components), **mobile burger nav** (top-anchored glass-card dropdown below `lg`), **marketplace placeholder surface** (public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder structured to evolve into the real listings editor — sidebar entry and overview card included).
 
-**Next:** VPS deploy notes (PM2/Nginx/Let's Encrypt) and the Masar-style home-page blueprint rebuild — that's where the final visual polish lands across the whole site. See [HANDOFF.md §9](HANDOFF.md) for the full pending list.
+**Next (priority order):**
+1. **Email verification on signup** — Resend (or equivalent) transactional sender + `VerificationToken` model + verify endpoint + block unverified login. **Foundational for the planned tech-tools marketplace** (see §1 of [HANDOFF.md](HANDOFF.md)): verified emails are load-bearing for receipts, account recovery, and fraud control once real customers land in the User table. Same sender plumbing also unlocks password reset and newsletter broadcasts.
+2. **Password reset** — reuses Step 1's token table + sender; "Forgot password?" on `/login`, request + reset routes.
+3. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts/checkout/payments are explicitly deferred.
+4. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
+5. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
+6. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
+7. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
 
-**Visual note:** the admin and case-study pages are currently functional scaffolding, not the final design. Styling will be tightened across the site once the home-page blueprint sets the visual standard.
+See [HANDOFF.md §9](HANDOFF.md) for the full pending table and [§10](HANDOFF.md) for step-by-step plans.

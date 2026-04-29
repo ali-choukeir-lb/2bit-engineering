@@ -1,10 +1,27 @@
 import Link from "next/link";
 import { getOptionalUser } from "@/lib/authz";
 import { signOut } from "@/lib/auth";
+import MobileMenu from "@/components/MobileMenu";
+
+const links = [
+  { href: "/#services", label: "Services" },
+  { href: "/#portfolio", label: "Portfolio" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#contact", label: "Contact" },
+];
+
+async function signOutAction() {
+  "use server";
+  await signOut({ redirectTo: "/" });
+}
 
 export default async function Nav() {
   const user = await getOptionalUser();
   const isAdmin = user?.role === "ADMIN";
+  const accountHref = isAdmin ? "/admin" : "/dashboard";
+  const accountLabel = isAdmin ? "Admin" : "Dashboard";
 
   return (
     <header className="glass-surface sticky top-0 z-50 px-5 py-3">
@@ -12,49 +29,24 @@ export default async function Nav() {
         <Link href="/" className="nav-link text-lg tracking-wide">
           2-bit
         </Link>
-        <ul className="flex flex-wrap items-center justify-end gap-1 sm:gap-3">
-          <li>
-            <Link href="/#services" className="nav-link">
-              Services
-            </Link>
-          </li>
-          <li>
-            <Link href="/#portfolio" className="nav-link">
-              Portfolio
-            </Link>
-          </li>
-          <li>
-            <Link href="/#pricing" className="nav-link">
-              Pricing
-            </Link>
-          </li>
-          <li>
-            <Link href="/#faq" className="nav-link">
-              FAQ
-            </Link>
-          </li>
-          <li>
-            <Link href="/#contact" className="nav-link">
-              Contact
-            </Link>
-          </li>
+
+        <ul className="hidden items-center gap-3 lg:flex">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="nav-link">
+                {l.label}
+              </Link>
+            </li>
+          ))}
           {user ? (
             <>
               <li>
-                <Link
-                  href={isAdmin ? "/admin" : "/dashboard"}
-                  className="nav-link"
-                >
-                  {isAdmin ? "Admin" : "Dashboard"}
+                <Link href={accountHref} className="nav-link">
+                  {accountLabel}
                 </Link>
               </li>
               <li>
-                <form
-                  action={async () => {
-                    "use server";
-                    await signOut({ redirectTo: "/" });
-                  }}
-                >
+                <form action={signOutAction}>
                   <button type="submit" className="nav-link">
                     Sign out
                   </button>
@@ -69,6 +61,14 @@ export default async function Nav() {
             </li>
           )}
         </ul>
+
+        <div className="lg:hidden">
+          <MobileMenu
+            links={links}
+            account={user ? { href: accountHref, label: accountLabel } : null}
+            signOutAction={signOutAction}
+          />
+        </div>
       </nav>
     </header>
   );

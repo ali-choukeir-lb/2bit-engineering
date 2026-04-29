@@ -22,7 +22,12 @@ export default async function AdminOverviewPage() {
     prisma.portfolio.count({ where: { published: true } }),
   ]);
 
-  const cards = [
+  const cards: Array<{
+    href: string;
+    label: string;
+    value: number | string;
+    hint: string;
+  }> = [
     {
       href: "/admin/leads",
       label: "New leads",
@@ -46,6 +51,12 @@ export default async function AdminOverviewPage() {
       label: "Portfolio",
       value: portfolio,
       hint: `${publishedPortfolio} published`,
+    },
+    {
+      href: "/admin/marketplace",
+      label: "Marketplace",
+      value: "—",
+      hint: "Not yet built",
     },
   ];
 
