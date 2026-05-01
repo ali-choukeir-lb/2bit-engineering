@@ -27,7 +27,6 @@ export const serviceSchema = z.object({
   title: z.string().trim().min(1).max(160),
   description: z.string().trim().min(1).max(4000),
   features: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
-  priceTier: z.string().trim().max(80).optional().nullable(),
   order: z.number().int().min(0).max(9999).default(0),
   published: z.boolean().default(true),
 });

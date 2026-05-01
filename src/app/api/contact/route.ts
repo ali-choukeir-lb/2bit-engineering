@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { contactSchema } from "@/lib/validators";
+import { sendLeadNotificationEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -22,10 +23,14 @@ export async function POST(req: Request) {
   const session = await auth();
   const userId = session?.user?.id ?? null;
 
+  const { name, email, message } = parsed.data;
+
   const lead = await prisma.lead.create({
-    data: { ...parsed.data, status: "NEW", userId },
+    data: { name, email, message, status: "NEW", userId },
     select: { id: true, createdAt: true },
   });
+
+  void sendLeadNotificationEmail({ name, email, message });
 
   return NextResponse.json({ lead }, { status: 201 });
 }

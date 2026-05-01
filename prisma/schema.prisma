@@ -62,7 +62,6 @@ model Service {
   title       String
   description String
   features    String[]
-  priceTier   String?
   order       Int      @default(0)
   published   Boolean  @default(true)
   updatedAt   DateTime @updatedAt

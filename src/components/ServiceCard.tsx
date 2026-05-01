@@ -5,11 +5,7 @@ export default function ServiceCard({ service }: { service: Service }) {
     <article className="glass-card flex h-full flex-col gap-4 rounded-2xl p-6">
       <header>
         <h3 className="text-xl font-bold text-on-secondary">{service.title}</h3>
-        {service.priceTier && (
-          <p className="mt-1 text-sm uppercase tracking-[0.18em] text-primary">
-            {service.priceTier}
-          </p>
-        )}
+       
       </header>
 
       <p className="text-on-secondary/85">{service.description}</p>

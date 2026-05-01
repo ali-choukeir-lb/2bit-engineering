@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const contact = {
-  email: "2-bit-engineering.com",
+  email: "2BitEngineering@gmail.com",
   phone: "+961 70 633 184",
   location: "Beirut, Lebanon",
 };

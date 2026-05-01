@@ -279,7 +279,6 @@ model Service {
   title       String
   description String
   features    String[]
-  priceTier   String?
   order       Int      @default(0)
   published   Boolean  @default(true)
   updatedAt   DateTime @updatedAt
@@ -452,7 +451,7 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
 | 13 | Home-page blueprint rebuild (scrolling sections: Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact) — final visual polish lives here | `src/app/page.tsx`, `src/components/sections/Faq.tsx` | ✅ done |
 | 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
-| 15 | Email notification on new lead (Resend/SMTP) | extend `/api/contact/route.ts` | out of scope per §13 |
+| 15 | Email notification on new lead | `src/lib/email.ts` + `src/app/api/contact/route.ts` | ✅ done |
 | 16 | Newsletter subscribe — UI block is built and styled inside `/#newsletter`; the form currently posts to `#contact` because the backend isn't wired yet. Needs `Subscriber` table or third-party. | new model + `/api/subscribe` route + bind the existing form | pending |
 | 17 | Real social handles + business contact info in footer (currently placeholders; `contact.email = "2-bit-engineering.com"` is missing the local part so `mailto:` is malformed) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
 | 18 | Marketplace placeholder — public Coming-soon page + admin redirect + admin stub + sidebar/overview entries | `src/app/marketplace/page.tsx`, `src/app/admin/marketplace/page.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/components/Nav.tsx` (+ `MobileMenu.tsx`) | ✅ done |
@@ -500,7 +499,7 @@ Notes from install:
 1. ✅ `POST /api/contact` validates with `contactSchema`, inserts a `Lead` with `status: NEW`.
 2. ✅ `ContactForm.tsx` — client form; success state shows a thank-you with "Send another" reset.
 3. ✅ `/contact/page.tsx` — thin glass-card wrapper. Same `ContactForm` will drop into a `#contact` home-page section when the blueprint home page is built (Step 8).
-4. Note: lead landing today is **DB only**. No email notification — explicitly out of scope per §13.
+4. ✅ Lead email notification — `sendLeadNotificationEmail({ name, email, message })` fired fire-and-forget after `prisma.lead.create`. Sends to `ADMIN_NOTIFY_EMAIL` (falls back to `GMAIL_USER`). Dev fallback logs to console if Gmail creds absent. A failed send never blocks the 201 response.
 
 ### Step 6 — Admin dashboard ✅ DONE (2026-04-22)
 1. ✅ `/admin/layout.tsx` calls `requireAdmin()` (signed-out → `/login`, non-admin → `/dashboard`); side-nav for Overview / Leads / Services / Portfolio.
@@ -655,7 +654,7 @@ Delete `legacy/` once every visual has been confirmed to match.
 ## 13. Out of Scope (for v1)
 
 - OAuth providers (Google/GitHub) — can be added to Auth.js later.
-- Email notifications on new leads (stub now; wire Resend/SMTP later).
+- Swap `localhost:3000` admin link in lead notification email to the real production URL after VPS deploy.
 - Full users + role-management admin UI — role is toggled via DB/seed for now.
 - i18n, analytics, blog/CMS.
 

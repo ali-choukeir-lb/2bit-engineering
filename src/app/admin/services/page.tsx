@@ -12,7 +12,6 @@ export default async function AdminServicesPage() {
     title: s.title,
     description: s.description,
     features: s.features,
-    priceTier: s.priceTier,
     order: s.order,
     published: s.published,
   }));

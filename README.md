@@ -57,6 +57,7 @@ Then fill in:
 | `NEWSAPI_KEY` | Free key from [newsapi.org](https://newsapi.org) — powers the home-page tech-news strip |
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Gmail account that sends signup verification codes (and future password-reset emails). Set the sender Gmail to use 2-Step Verification, then create an [App password](https://myaccount.google.com/apppasswords) and paste the 16-char value here. **Optional in dev** — leave both empty to log codes to the server console instead. Free Gmail caps at ~500 sends/day. |
 | `EMAIL_FROM` | Optional. Defaults to `GMAIL_USER`. Use a `"Display Name <address>"` string to control the From header, e.g. `2-bit Engineering <noreply@gmail.com>`. |
+| `ADMIN_NOTIFY_EMAIL` | Optional. Who receives "New lead" notification emails when the contact form is submitted. Defaults to `GMAIL_USER` if blank (sends to the same Gmail that's doing the sending). |
 | `SEED_ADMIN_*` | Defaults are fine for dev; change `SEED_ADMIN_PASSWORD` before running seed if you care |
 
 `.env` is gitignored — never commit real secrets.
@@ -210,6 +211,7 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 - **Footer** — brand + tagline + social icons, founders column, contact column with `mailto:`/`tel:` links (current `contact.email` is still a placeholder).
 - **Marketplace placeholder surface** — public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder shell structured to evolve into the real listings editor (sidebar entry + overview card included).
 - **Email verification on signup** — Gmail SMTP via nodemailer (Google App Password); new `VerificationToken` model; 6-digit numeric code emailed (15-minute TTL); `/verify` page renders **6 separate digit boxes** with auto-advance, backspace navigation, paste-to-fill, and auto-submit on the 6th digit; login is blocked until verified, with `/api/auth/email-status` probe + resend flow + "Enter your code" deep-link on `/login`. Gmail credentials are optional in dev — `src/lib/email.ts` falls back to logging the code to the server console.
+- **Lead email notifications** — when the contact form is submitted, an email is fired to `ADMIN_NOTIFY_EMAIL` (falls back to `GMAIL_USER`) with the sender's name, email, and message. Fire-and-forget so a flaky sender never blocks the 201 response. Dev fallback prints to server console if Gmail creds are absent.
 
 ### Next (priority order)
 
@@ -220,5 +222,6 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 5. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
 6. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
 7. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
+8. Swap `ADMIN_NOTIFY_EMAIL` link in notification email from `localhost:3000` to the real production domain once VPS deploy is live.
 
 See [HANDOFF.md §9](HANDOFF.md) for the full pending table and [§10](HANDOFF.md) for step-by-step plans.

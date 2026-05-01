@@ -90,3 +90,30 @@ export async function sendVerificationEmail(to: string, code: string) {
 export function generateVerificationCode(): string {
   return randomInt(0, 1_000_000).toString().padStart(6, "0");
 }
+
+export async function sendLeadNotificationEmail(lead: {
+  name: string;
+  email: string;
+  message: string;
+}) {
+  const to = process.env.ADMIN_NOTIFY_EMAIL ?? GMAIL_USER ?? "";
+  if (!to) return;
+  const subject = `New lead from ${lead.name}`;
+  const text = [
+    `Name:    ${lead.name}`,
+    `Email:   ${lead.email}`,
+    `Message: ${lead.message}`,
+    "",
+    "View in admin: http://localhost:3000/admin/leads",
+  ].join("\n");
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0f172a;">
+      <h2 style="margin:0 0 16px;">New contact from ${lead.name}</h2>
+      <p><strong>Email:</strong> <a href="mailto:${lead.email}">${lead.email}</a></p>
+      <p><strong>Message:</strong></p>
+      <blockquote style="border-left:3px solid #0a3a8c;margin:0;padding:8px 16px;color:#334155;">
+        ${lead.message.replace(/\n/g, "<br>")}
+      </blockquote>
+    </div>`;
+  return send({ to, subject, text, html });
+}

@@ -9,7 +9,6 @@ export type ServiceRow = {
   title: string;
   description: string;
   features: string[];
-  priceTier: string | null;
   order: number;
   published: boolean;
 };
@@ -19,7 +18,6 @@ type FormState = {
   title: string;
   description: string;
   features: string;
-  priceTier: string;
   order: string;
   published: boolean;
 };
@@ -29,7 +27,6 @@ const EMPTY: FormState = {
   title: "",
   description: "",
   features: "",
-  priceTier: "",
   order: "0",
   published: true,
 };
@@ -40,7 +37,6 @@ function rowToForm(s: ServiceRow): FormState {
     title: s.title,
     description: s.description,
     features: s.features.join("\n"),
-    priceTier: s.priceTier ?? "",
     order: String(s.order),
     published: s.published,
   };
@@ -55,7 +51,6 @@ function formToPayload(f: FormState) {
       .split("\n")
       .map((x) => x.trim())
       .filter(Boolean),
-    priceTier: f.priceTier.trim() || null,
     order: Number(f.order) || 0,
     published: f.published,
   };
@@ -102,7 +97,7 @@ export default function ServiceEditor({ initialItems }: { initialItems: ServiceR
 
       if (!res.ok) {
         if (res.status === 409) setError("A service with this slug already exists.");
-        else if (res.status === 400) setError("Check the fields and try again.");
+        else if (res.status === 400) setError("Slug must be lowercase letters, numbers and dashes only.");
         else setError("Something went wrong.");
         return;
       }
@@ -170,7 +165,6 @@ export default function ServiceEditor({ initialItems }: { initialItems: ServiceR
               </div>
               <p className="text-xs text-on-secondary/60">
                 /{s.slug} · order {s.order}
-                {s.priceTier ? ` · ${s.priceTier}` : ""}
               </p>
             </div>
             <div className="flex gap-2">
@@ -232,13 +226,6 @@ function EditorForm({
           <input
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Price tier" hint="optional">
-          <input
-            value={form.priceTier}
-            onChange={(e) => setForm({ ...form, priceTier: e.target.value })}
             className={inputClass}
           />
         </Field>
