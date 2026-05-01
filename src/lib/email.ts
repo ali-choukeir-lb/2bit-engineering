@@ -63,7 +63,7 @@ export async function sendVerificationEmail(to: string, code: string) {
     `Your verification code is: ${code}`,
     "",
     "Enter this code on the verification page to finish creating your account.",
-    "The code expires in 24 hours.",
+    "The code expires in 15 minutes.",
     "",
     "If you didn't create an account, you can ignore this message.",
   ].join("\n");
@@ -77,7 +77,7 @@ export async function sendVerificationEmail(to: string, code: string) {
         </span>
       </p>
       <p style="font-size:13px; color:#475569;">
-        The code expires in 24 hours.
+        The code expires in 15 minutes.
       </p>
       <p style="font-size:12px; color:#94a3b8; margin-top:32px;">
         If you didn't create an account, you can ignore this message.

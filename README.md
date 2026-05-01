@@ -197,14 +197,28 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 
 ## Status
 
-**Done:** scaffolding, theme, schema + migrations + seed, auth (login/signup/dashboard), server-side news proxy, public services + portfolio (with `/[slug]` case studies), contact form + lead capture, full admin dashboard (overview, leads with status workflow, services CRUD, **pricing-tier CRUD**, portfolio CRUD), **role-aware login redirect** (admins → `/admin`, users → `/dashboard`), **per-user inquiries on the dashboard** (Lead → User relation, backfill by email, contact form attaches `userId` when signed in), **contact-info footer** (email/phone/location + founders + social icons), **Masar-style home-page blueprint** (Hero + Services + About/Why-us + Portfolio + Pricing + FAQ + Testimonials + News + Newsletter + Contact, all on a single scrolling home page driven by Prisma data and the existing card/form components), **mobile burger nav** (top-anchored glass-card dropdown below `lg`), **marketplace placeholder surface** (public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder structured to evolve into the real listings editor — sidebar entry and overview card included), **email verification on signup** (Gmail SMTP via nodemailer using a Google App Password + `VerificationToken` model + 6-digit code emailed to the user; new `/verify` page with email + code form; login blocked until verified, with resend + "Enter code" deep-link on `/login`. Gmail credentials are optional in dev — `src/lib/email.ts` falls back to logging the code to the server console).
+### Done
 
-**Next (priority order):**
-1. **Password reset** — reuses the email-verification token infrastructure + Resend sender; "Forgot password?" on `/login`, request + reset routes.
-2. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts/checkout/payments are explicitly deferred.
-3. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
-4. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
-5. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
-6. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
+- **Scaffolding & theme** — Next.js 15 + TypeScript + Tailwind + Prisma; glass-blue palette in tokens / CSS vars; component utility classes (`btn-glass`, `glass-card`, `glass-surface`, `nav-link`, `eyebrow`, `h-display`).
+- **Database** — Postgres 16 in Docker (`docker-compose.yaml`), Prisma schema, applied migrations, seed for admin + sample services / pricing tiers / portfolio.
+- **Auth** — NextAuth v5 Credentials provider, bcrypt hashing (cost 12), `/login` + `/signup` + `/dashboard`. Role-aware post-login redirect (admins → `/admin`, users → `/dashboard`).
+- **Per-user inquiries on the dashboard** — `Lead.userId` relation; contact form attaches `userId` when signed in; dashboard backfills past leads by email match.
+- **Public marketing surface** — services + portfolio (with `/[slug]` case studies), contact form + Lead capture, server-side NewsAPI proxy with 15-min cache.
+- **Masar-style home-page blueprint** — single scrolling page with Hero / Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact (DB-driven where applicable). Visual polish is now site-wide; admin pages inherit the same tokens.
+- **Mobile burger nav** — top-anchored glass-card dropdown below `lg`. Esc / link-click / backdrop-click all close.
+- **Admin dashboard** — overview cards, Leads (NEW/READ/ARCHIVED + delete), Services CRUD, **Pricing tiers CRUD**, Portfolio CRUD, Marketplace placeholder.
+- **Footer** — brand + tagline + social icons, founders column, contact column with `mailto:`/`tel:` links (current `contact.email` is still a placeholder).
+- **Marketplace placeholder surface** — public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder shell structured to evolve into the real listings editor (sidebar entry + overview card included).
+- **Email verification on signup** — Gmail SMTP via nodemailer (Google App Password); new `VerificationToken` model; 6-digit numeric code emailed (15-minute TTL); `/verify` page renders **6 separate digit boxes** with auto-advance, backspace navigation, paste-to-fill, and auto-submit on the 6th digit; login is blocked until verified, with `/api/auth/email-status` probe + resend flow + "Enter your code" deep-link on `/login`. Gmail credentials are optional in dev — `src/lib/email.ts` falls back to logging the code to the server console.
+
+### Next (priority order)
+
+1. **Password reset** — reuses the email-verification token infrastructure + Gmail sender; "Forgot password?" link on `/login`, request + reset routes, 15-min token TTL like signup.
+2. **Verified-domain email sender** — owner-supplied. Free Gmail-as-transactional-sender deliverability is poor (recipients land in spam). Buying a domain and switching the sender to Resend / SES with SPF + DKIM + DMARC is the real fix; until then, recipients should mark the first verification email "Not spam" to train Gmail.
+3. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts / checkout / payments explicitly deferred.
+4. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
+5. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
+6. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
+7. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
 
 See [HANDOFF.md §9](HANDOFF.md) for the full pending table and [§10](HANDOFF.md) for step-by-step plans.

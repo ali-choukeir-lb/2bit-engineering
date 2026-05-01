@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validators";
 import { generateVerificationCode, sendVerificationEmail } from "@/lib/email";
 
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const TOKEN_TTL_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
   let body: unknown;

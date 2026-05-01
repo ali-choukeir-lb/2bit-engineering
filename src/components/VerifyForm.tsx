@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 type Status =
@@ -11,6 +11,8 @@ type Status =
 
 type Props = { initialEmail: string };
 
+const CODE_LENGTH = 6;
+
 export default function VerifyForm({ initialEmail }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
@@ -18,15 +20,15 @@ export default function VerifyForm({ initialEmail }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [pending, startSubmit] = useTransition();
   const [resending, startResend] = useTransition();
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function submitCode(value: string) {
     setStatus({ kind: "idle" });
     startSubmit(async () => {
       const res = await fetch("/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code }),
+        body: JSON.stringify({ email, code: value }),
       });
       if (res.ok) {
         router.push("/login?verified=1");
@@ -43,11 +45,79 @@ export default function VerifyForm({ initialEmail }: Props) {
     });
   }
 
+  useEffect(() => {
+    if (code.length === CODE_LENGTH && !pending && status.kind !== "error") {
+      submitCode(code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code]);
+
+  function handleDigitChange(index: number, raw: string) {
+    const digit = raw.replace(/\D/g, "").slice(-1);
+    if (!digit && raw !== "") return;
+
+    const next = code.split("");
+    while (next.length < CODE_LENGTH) next.push("");
+    next[index] = digit;
+    const joined = next.join("").slice(0, CODE_LENGTH);
+    setCode(joined);
+
+    if (digit && index < CODE_LENGTH - 1) {
+      inputRefs.current[index + 1]?.focus();
+      inputRefs.current[index + 1]?.select();
+    }
+  }
+
+  function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace") {
+      if (!code[index] && index > 0) {
+        e.preventDefault();
+        const next = code.split("");
+        next[index - 1] = "";
+        setCode(next.join(""));
+        inputRefs.current[index - 1]?.focus();
+      }
+      return;
+    }
+    if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      inputRefs.current[index - 1]?.focus();
+      inputRefs.current[index - 1]?.select();
+      return;
+    }
+    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+      e.preventDefault();
+      inputRefs.current[index + 1]?.focus();
+      inputRefs.current[index + 1]?.select();
+    }
+  }
+
+  function handlePaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, CODE_LENGTH);
+    if (!pasted) return;
+    setCode(pasted);
+    const focusIndex = Math.min(pasted.length, CODE_LENGTH - 1);
+    inputRefs.current[focusIndex]?.focus();
+    inputRefs.current[focusIndex]?.select();
+  }
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (code.length !== CODE_LENGTH) {
+      setStatus({ kind: "error", message: "Enter all 6 digits." });
+      return;
+    }
+    submitCode(code);
+  }
+
   function onResend() {
     if (!email) {
       setStatus({ kind: "error", message: "Enter your email first." });
       return;
     }
+    setCode("");
+    inputRefs.current[0]?.focus();
     startResend(async () => {
       try {
         const res = await fetch("/api/verify/resend", {
@@ -76,20 +146,31 @@ export default function VerifyForm({ initialEmail }: Props) {
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-on-secondary">
-        6-digit code
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          required
-          pattern="\d{6}"
-          maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="rounded-md border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-center text-2xl font-bold tracking-[0.5em] text-on-secondary focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)]"
-        />
-      </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm text-on-secondary">6-digit code</legend>
+        <div className="flex justify-between gap-2 sm:gap-3">
+          {Array.from({ length: CODE_LENGTH }).map((_, i) => (
+            <input
+              key={i}
+              ref={(el) => {
+                inputRefs.current[i] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              pattern="\d"
+              maxLength={1}
+              autoComplete={i === 0 ? "one-time-code" : "off"}
+              aria-label={`Digit ${i + 1}`}
+              value={code[i] ?? ""}
+              onChange={(e) => handleDigitChange(i, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(i, e)}
+              onPaste={handlePaste}
+              onFocus={(e) => e.currentTarget.select()}
+              className="size-12 flex-1 rounded-md border border-[var(--glass-border)] bg-white/5 text-center text-2xl font-bold text-on-secondary focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)] sm:size-14"
+            />
+          ))}
+        </div>
+      </fieldset>
 
       {status.kind === "error" && (
         <p className="rounded-md border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-100">
@@ -120,7 +201,7 @@ export default function VerifyForm({ initialEmail }: Props) {
         >
           {resending ? "Resending…" : "Resend code"}
         </button>
-        <span>Code expires in 24h</span>
+        <span>Code expires in 15 min</span>
       </div>
     </form>
   );
