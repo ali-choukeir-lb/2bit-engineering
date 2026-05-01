@@ -163,7 +163,7 @@ legacy/                        # Original static prototype (reference while port
 
 ## Page structure
 
-Most of the site lives on the **home page** as scroll sections, reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). The blueprint is a single scrolling marketing page, Masar-style — not a menu of thin listing pages.
+Most of the site lives on the **home page** as scroll sections, reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). The blueprint is a single scrolling marketing page,not a menu of thin listing pages.
 
 Real separate pages are reserved for content that needs its own URL:
 - `/portfolio` and `/portfolio/[slug]` — project case studies (each has its own metadata and is shareable)
@@ -204,7 +204,7 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 - **Auth** — NextAuth v5 Credentials provider, bcrypt hashing (cost 12), `/login` + `/signup` + `/dashboard`. Role-aware post-login redirect (admins → `/admin`, users → `/dashboard`).
 - **Per-user inquiries on the dashboard** — `Lead.userId` relation; contact form attaches `userId` when signed in; dashboard backfills past leads by email match.
 - **Public marketing surface** — services + portfolio (with `/[slug]` case studies), contact form + Lead capture, server-side NewsAPI proxy with 15-min cache.
-- **Masar-style home-page blueprint** — single scrolling page with Hero / Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact (DB-driven where applicable). Visual polish is now site-wide; admin pages inherit the same tokens.
+- ** home-page blueprint** — single scrolling page with Hero / Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact (DB-driven where applicable). Visual polish is now site-wide; admin pages inherit the same tokens.
 - **Mobile burger nav** — top-anchored glass-card dropdown below `lg`. Esc / link-click / backdrop-click all close.
 - **Admin dashboard** — overview cards, Leads (NEW/READ/ARCHIVED + delete), Services CRUD, **Pricing tiers CRUD**, Portfolio CRUD, Marketplace placeholder.
 - **Footer** — brand + tagline + social icons, founders column, contact column with `mailto:`/`tel:` links (current `contact.email` is still a placeholder).

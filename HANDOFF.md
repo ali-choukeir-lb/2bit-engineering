@@ -157,7 +157,7 @@ prisma/
 
 ## 4a. Page Structure — home anchors vs separate pages
 
-The marketing/sell-side sections live on the **home page** and are reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). This matches the Masar-style blueprint — a single scrolling narrative rather than a menu of thin listing pages.
+The marketing/sell-side sections live on the **home page** and are reached via anchor links in the nav (`/#services`, `/#about`, `/#pricing`, `/#faq`, `/#contact`). This matches the blueprint — a single scrolling narrative rather than a menu of thin listing pages.
 
 **Anchor sections on the home page** (not separate pages):
 - Services
@@ -393,7 +393,7 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 - Home page `/#pricing` section now reads tiers from the DB (`prisma.tier.findMany({ where: { published: true }, orderBy: order asc })`) instead of the previous hardcoded array — admin edits show up after the next request
 
 ### Home-page blueprint (Step 8 — done)
-- `src/app/page.tsx` rebuilt as a single scrolling Masar-style page with anchor sections: `#services`, `#about`, `#portfolio`, `#pricing`, `#faq`, `#testimonials`, `#news`, `#newsletter`, `#contact`
+- `src/app/page.tsx` rebuilt as a single scrolling page with anchor sections: `#services`, `#about`, `#portfolio`, `#pricing`, `#faq`, `#testimonials`, `#news`, `#newsletter`, `#contact`
 - Data-driven sections read from Prisma in the server component: services, portfolio (top 6, "See all projects" → `/portfolio`), and pricing tiers — all filtered by `published` and ordered by `order asc`
 - Static-content arrays live at the top of the page module: `features` (Why-us grid), `faqItems` (accordion), `testimonials` (figure grid)
 - New `src/components/sections/Faq.tsx` accordion drives the FAQ section
@@ -450,7 +450,7 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 10d | Footer rebuild (contact info + founders + social icons) | `src/components/Footer.tsx` | ✅ done |
 | 11 | README with setup + deploy notes | rewrite `README.md` | ✅ setup done, deploy pending |
 | 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
-| 13 | Home-page blueprint rebuild (Masar-style scrolling sections: Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact) — final visual polish lives here | `src/app/page.tsx`, `src/components/sections/Faq.tsx` | ✅ done |
+| 13 | Home-page blueprint rebuild (scrolling sections: Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact) — final visual polish lives here | `src/app/page.tsx`, `src/components/sections/Faq.tsx` | ✅ done |
 | 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
 | 15 | Email notification on new lead (Resend/SMTP) | extend `/api/contact/route.ts` | out of scope per §13 |
 | 16 | Newsletter subscribe — UI block is built and styled inside `/#newsletter`; the form currently posts to `#contact` because the backend isn't wired yet. Needs `Subscriber` table or third-party. | new model + `/api/subscribe` route + bind the existing form | pending |
@@ -532,7 +532,7 @@ Notes from install:
 1. Append to `README.md`: VPS deploy notes (Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in the release script, environment-variable management on the host).
 
 ### Step 8 — Home-page blueprint ✅ DONE (2026-04-29)
-The home page is now a single Masar-style scrolling marketing page. `src/app/page.tsx` is a server component that fetches `services` / `portfolio` (top 6) / `tiers` from Prisma in parallel and renders the full blueprint:
+The home page is now a single scrolling marketing page. `src/app/page.tsx` is a server component that fetches `services` / `portfolio` (top 6) / `tiers` from Prisma in parallel and renders the full blueprint:
 - `#services` — `ServiceCard.tsx` grid (DB-driven, `published` only)
 - `#about` / "Why us" — `features` grid (in-file array of 6 cards)
 - `#portfolio` — `PortfolioCard.tsx` grid + "See all projects" → `/portfolio`
