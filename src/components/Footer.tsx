@@ -1,24 +1,40 @@
 import Link from "next/link";
-
-const contact = {
-  email: "2BitEngineering@gmail.com",
-  phone: "+961 70 633 184",
-  location: "Beirut, Lebanon",
-};
+import { prisma } from "@/lib/prisma";
 
 const founders = [
   { name: "Ali Shoukeir", role: "Co-founder" },
   { name: "Mohamad Hraibi", role: "Co-founder" },
 ];
 
-const socials = [
-  { label: "GitHub", href: "#", icon: GitHubIcon },
-  { label: "LinkedIn", href: "#", icon: LinkedInIcon },
-  { label: "X", href: "#", icon: XIcon },
-];
+const SOCIAL_ICONS: Record<string, () => React.JSX.Element> = {
+  LinkedIn: LinkedInIcon,
+  Instagram: InstagramIcon,
+};
 
-export default function Footer() {
+export default async function Footer() {
   const year = new Date().getFullYear();
+
+  const rows = await prisma.siteSetting.findMany({
+    where: {
+      id: {
+        in: [
+          "contact.email", "contact.phone", "contact.location",
+          "social.linkedin", "social.instagram",
+        ],
+      },
+    },
+  });
+  const get = (key: string, fallback = "") =>
+    rows.find((r) => r.id === key)?.value ?? fallback;
+  const contact = {
+    email: get("contact.email", "2BitEngineering@gmail.com"),
+    phone: get("contact.phone", "+961 70 633 184"),
+    location: get("contact.location", "Beirut, Lebanon"),
+  };
+  const socialHrefs = {
+    LinkedIn: get("social.linkedin"),
+    Instagram: get("social.instagram"),
+  };
 
   return (
     <footer className="glass-footer mt-24">
@@ -37,13 +53,15 @@ export default function Footer() {
             </p>
 
             <ul className="mt-5 flex gap-3">
-              {socials.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <li key={s.label}>
+              {(Object.entries(socialHrefs) as [string, string][])
+                .filter(([, href]) => href)
+                .map(([label, href]) => {
+                  const Icon = SOCIAL_ICONS[label];
+                  return (
+                  <li key={label}>
                     <a
-                      href={s.href}
-                      aria-label={s.label}
+                      href={href}
+                      aria-label={label}
                       className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--glass-border)] text-on-secondary/80 transition hover:bg-white/5 hover:text-on-secondary"
                     >
                       <Icon />
@@ -156,14 +174,6 @@ function PinIcon() {
   );
 }
 
-function GitHubIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
-      <path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2.9-.3 2-.4 3-.4s2.1.1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z" />
-    </svg>
-  );
-}
-
 function LinkedInIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
@@ -172,10 +182,10 @@ function LinkedInIcon() {
   );
 }
 
-function XIcon() {
+function InstagramIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
-      <path d="M18.244 2H21l-6.52 7.45L22 22h-6.844l-4.79-6.26L4.8 22H2.04l6.97-7.96L2 2h6.96l4.33 5.72L18.244 2zm-1.2 18h1.66L7.05 4H5.3l11.744 16z" />
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
     </svg>
   );
 }

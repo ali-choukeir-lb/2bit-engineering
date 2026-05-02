@@ -60,50 +60,70 @@ All of these were confirmed with the owner — do not swap without asking.
 │   ├── schema.prisma           # written (see §6)
 │   ├── migrations/             # 20260420202503_init,
 │   │                           # 20260426232727_add_lead_user_relation,
-│   │                           # 20260426233554_add_tier_model — all applied
-│   └── seed.ts                 # runs via `npm run db:seed` (admin + services + tiers + portfolio)
+│   │                           # 20260426233554_add_tier_model,
+│   │                           # 20260429225758_add_email_verification,
+│   │                           # 20260429230606_verification_use_code,
+│   │                           # 20260502000000_remove_service_price_tier,
+│   │                           # 20260503000000_add_site_setting — all applied
+│   └── seed.ts                 # admin + services + tiers + portfolio + site settings
 └── src/
     ├── app/
     │   ├── layout.tsx          # Nav + main + Footer
     │   ├── globals.css         # tailwind + CSS vars + component classes
-    │   ├── page.tsx            # Home = <Hero/> + <NewsStrip/>
-    │   ├── login/page.tsx      # signIn UI
+    │   ├── page.tsx            # Home — single scrolling marketing page
+    │   ├── login/page.tsx      # signIn UI (+ ?verified=1, ?reset=1 banners)
     │   ├── signup/page.tsx     # signup UI
-    │   ├── dashboard/          # requireUser; signed-in landing
-    │   ├── contact/page.tsx    # standalone contact form (also nav target)
+    │   ├── verify/page.tsx     # email verification code entry
+    │   ├── forgot/page.tsx     # request password-reset code
+    │   ├── reset/page.tsx      # enter code + new password
+    │   ├── marketplace/page.tsx # public Coming-soon; admins redirect to /admin/marketplace
+    │   ├── dashboard/          # requireUser; signed-in landing + user's leads
+    │   ├── contact/page.tsx    # standalone contact form
     │   ├── services/page.tsx   # public services list
     │   ├── portfolio/
     │   │   ├── page.tsx        # public portfolio index
     │   │   └── [slug]/page.tsx # case study detail
-    │   ├── admin/              # requireAdmin layout + overview/leads/services/pricing/portfolio
+    │   ├── admin/              # requireAdmin layout + overview/leads/services/pricing/portfolio/marketplace/settings
     │   └── api/
     │       ├── auth/[...nextauth]/route.ts
+    │       ├── auth/email-status/route.ts  # probe: exists + verified?
     │       ├── signup/route.ts
+    │       ├── verify/route.ts + verify/resend/route.ts
     │       ├── news/route.ts
-    │       ├── contact/route.ts        # attaches userId when caller is signed in
+    │       ├── contact/route.ts
     │       ├── leads/route.ts + leads/[id]/route.ts
     │       ├── services/route.ts + services/[id]/route.ts
     │       ├── tiers/route.ts + tiers/[id]/route.ts
-    │       └── portfolio/route.ts + portfolio/[id]/route.ts
+    │       ├── portfolio/route.ts + portfolio/[id]/route.ts
+    │       ├── account/password/route.ts   # change password (any authed user)
+    │       └── admin/settings/route.ts     # GET + PATCH site settings (admin only)
     ├── components/
-    │   ├── Nav.tsx             # async server component; auth-aware
-    │   ├── Footer.tsx          # contact info (email/phone/location), founders, social icons
+    │   ├── Nav.tsx             # async server component; auth-aware + mobile burger
+    │   ├── MobileMenu.tsx      # client; burger dropdown with Esc/backdrop/link-click close
+    │   ├── Footer.tsx          # async server component; reads contact + socials from DB
     │   ├── Hero.tsx
     │   ├── NewsStrip.tsx       # client, pointer-drag custom scrollbar
-    │   ├── LoginForm.tsx + SignupForm.tsx        # LoginForm routes by role after sign-in
+    │   ├── LoginForm.tsx       # routes by role after sign-in; unverified-email flow; forgot-password link
+    │   ├── SignupForm.tsx
     │   ├── ContactForm.tsx     # client form → /api/contact
+    │   ├── VerifyForm.tsx      # 6-digit OTP boxes (auto-advance, paste, auto-submit)
+    │   ├── ForgotPasswordForm.tsx
+    │   ├── ResetPasswordForm.tsx # 6-digit boxes + new password + confirm
     │   ├── ServiceCard.tsx + PortfolioCard.tsx
     │   └── admin/
-    │       ├── LeadsTable.tsx        # status updates + delete
-    │       ├── ServiceEditor.tsx     # CRUD UI
-    │       ├── TierEditor.tsx        # CRUD UI for pricing tiers
-    │       └── PortfolioEditor.tsx   # CRUD UI
+    │       ├── LeadsTable.tsx
+    │       ├── ServiceEditor.tsx
+    │       ├── TierEditor.tsx
+    │       ├── PortfolioEditor.tsx
+    │       ├── ChangePasswordForm.tsx   # current + new + confirm; POST /api/account/password
+    │       └── SiteSettingsEditor.tsx  # contact info + social links; PATCH /api/admin/settings
     └── lib/
         ├── prisma.ts           # PrismaClient singleton
         ├── auth.ts             # NextAuth v5 config (Credentials)
         ├── authz.ts            # requireUser / requireAdmin / getOptionalUser
         ├── news.ts             # server-only NewsAPI fetch + 15-min cache
-        └── validators.ts       # zod schemas (incl. leadUpdateSchema)
+        ├── email.ts            # nodemailer Gmail SMTP; sendVerificationEmail, sendPasswordResetEmail, sendLeadNotificationEmail
+        └── validators.ts       # zod schemas: signupSchema, loginSchema, contactSchema, serviceSchema, portfolioSchema, tierSchema, leadUpdateSchema, verifyResendSchema, verifyCodeSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, siteSettingsSchema
 ```
 
 ---
@@ -301,6 +321,12 @@ model Portfolio {
 
   @@index([published, order])
 }
+
+model SiteSetting {
+  id        String   @id        // key e.g. "contact.email"
+  value     String
+  updatedAt DateTime @updatedAt
+}
 ```
 
 The matching seed script (`prisma/seed.ts`) is already written — it seeds the first admin (bcrypt hash via `SEED_ADMIN_*` env vars), 3 services, **3 pricing tiers (Starter/Growth/Custom, with Growth featured)**, and 1 sample portfolio entry. It has been run against the local DB.
@@ -316,6 +342,10 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/twobit
 AUTH_SECRET=                 # openssl rand -base64 32
 AUTH_URL=http://localhost:3000
 NEWSAPI_KEY=
+GMAIL_USER=                  # Gmail sender address
+GMAIL_APP_PASSWORD=          # Google App Password (16 chars); both vars required to send real email
+EMAIL_FROM=                  # optional "Display Name <address>" override for From header
+ADMIN_NOTIFY_EMAIL=          # who gets new-lead notifications; falls back to GMAIL_USER
 SEED_ADMIN_EMAIL=admin@twobit.local
 SEED_ADMIN_PASSWORD=changeme
 SEED_ADMIN_NAME=Site Admin
@@ -456,9 +486,14 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 17 | Real social handles + business contact info in footer (currently placeholders; `contact.email = "2-bit-engineering.com"` is missing the local part so `mailto:` is malformed) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
 | 18 | Marketplace placeholder — public Coming-soon page + admin redirect + admin stub + sidebar/overview entries | `src/app/marketplace/page.tsx`, `src/app/admin/marketplace/page.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/components/Nav.tsx` (+ `MobileMenu.tsx`) | ✅ done |
 | 19 | Email verification on signup — code-based flow: Gmail SMTP via nodemailer + `VerificationToken` model + 6-digit code (15-min TTL) + `/verify` form rendering 6 separate digit boxes (auto-advance, paste-fill, auto-submit) + login block + resend + `/api/auth/email-status` probe to distinguish wrong-password vs unverified | `prisma/schema.prisma`, `prisma/migrations/20260429225758_add_email_verification`, `prisma/migrations/20260429230606_verification_use_code`, `src/lib/email.ts`, `src/lib/validators.ts`, `src/lib/auth.ts`, `src/app/api/signup/route.ts`, `src/app/api/verify/route.ts`, `src/app/api/verify/resend/route.ts`, `src/app/api/auth/email-status/route.ts`, `src/app/verify/page.tsx`, `src/components/VerifyForm.tsx`, `src/components/LoginForm.tsx`, `src/components/SignupForm.tsx`, `prisma/seed.ts`, `.env.example` | ✅ done |
-| 20 | **Password reset** — "Forgot password?" link on `/login`, request route mints a token + emails the link, reset page consumes the token and rehashes. Reuses #19's token table + sender. | `src/app/forgot/page.tsx`, `src/app/api/password/forgot/route.ts`, `src/app/reset/page.tsx`, `src/app/api/password/reset/route.ts`, `LoginForm.tsx` link | pending (waits on #19) |
-| 21 | **Marketplace listings** — `Listing` model + admin CRUD editor (drops into the existing `/admin/marketplace` shell) + Live-mode flag that flips public `/marketplace` from Coming-soon to a real listings grid. Carts/checkout/payments are explicitly deferred. | schema migration, `validators.ts` (`listingSchema`), `src/app/api/marketplace/route.ts` + `[id]/route.ts`, `src/components/admin/MarketplaceEditor.tsx`, rewrite `src/app/admin/marketplace/page.tsx`, rewrite `src/app/marketplace/page.tsx` for Live mode | pending (waits on #19 for verified-customer hygiene) |
-| 22 | **Verified-domain email sender** — owner-supplied. Free Gmail SMTP works for dev but lands in recipients' spam folders because the sending Gmail address has no transactional-sender reputation. Switch the transport in `src/lib/email.ts` to Resend / SES with a domain you own (SPF + DKIM + DMARC configured); the rest of the flow is unchanged. Until done, recipients have to mark the first verification email "Not spam" to train Gmail. | swap implementation in `src/lib/email.ts`, replace `GMAIL_*` env vars with `RESEND_API_KEY` (or AWS creds), update `.env.example` + README | pending — owner input (domain purchase + DNS) |
+| 20 | **Password reset** — "Forgot password?" link on `/login`, request route mints a token + emails a 6-digit code, reset page accepts code + new password. Reuses #19's token table + sender. | `src/app/forgot/page.tsx`, `ForgotPasswordForm.tsx`, `src/app/api/password/forgot/route.ts`, `src/app/reset/page.tsx`, `ResetPasswordForm.tsx`, `src/app/api/password/reset/route.ts`, `LoginForm.tsx` | ✅ done |
+| 20a | **Admin settings panel** — contact info + social links (DB-backed via `SiteSetting`); footer reads live from DB; change-password form for any logged-in user. | `SiteSetting` model + migration, `src/app/admin/settings/page.tsx`, `SiteSettingsEditor.tsx`, `ChangePasswordForm.tsx`, `src/app/api/admin/settings/route.ts`, `src/app/api/account/password/route.ts`, `Footer.tsx` (async), `siteSettingsSchema`, `changePasswordSchema` | ✅ done |
+| 21 | **VPS deploy** — Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in release script | host config + deploy section in README | pending — needs domain first |
+| 22 | **Marketplace listings** — `Listing` model + admin CRUD editor (drops into the existing `/admin/marketplace` shell) + Live-mode flag that flips public `/marketplace` from Coming-soon to a real listings grid. Carts/checkout/payments are explicitly deferred. | schema migration, `validators.ts` (`listingSchema`), `src/app/api/marketplace/route.ts` + `[id]/route.ts`, `src/components/admin/MarketplaceEditor.tsx`, rewrite `src/app/admin/marketplace/page.tsx`, rewrite `src/app/marketplace/page.tsx` for Live mode | pending |
+| 23 | **Verified-domain email sender** — owner-supplied. Free Gmail SMTP works for dev but lands in recipients' spam folders. Switch `src/lib/email.ts` to Resend / SES with a domain you own (SPF + DKIM + DMARC). | swap implementation in `src/lib/email.ts`, replace `GMAIL_*` env vars with `RESEND_API_KEY`, update `.env.example` + README | pending — owner input (domain purchase + DNS) |
+| 24 | **Fill in social links** — go to `/admin/settings` and paste real LinkedIn + Instagram URLs. Currently blank (icons hidden). | admin UI already exists | pending — owner input |
+| 25 | **Portfolio image upload** — admin currently only accepts pasted URLs. | `/api/upload` route + file picker in `PortfolioEditor.tsx` | pending |
+| 26 | **Newsletter subscribe backend** — UI block is built; form currently posts to `#contact`. | `Subscriber` model + `/api/subscribe` route + wire the existing newsletter form | pending |
 
 ---
 
@@ -571,14 +606,26 @@ Code-based flow: signup mints a 6-digit code, emails it via Gmail SMTP, and the 
 
 **Why a code instead of a magic link:** codes work in mail clients that strip/block links, give a cleaner mobile UX (autofill of "one-time code" chips), and aren't broken by URL shorteners. Trade-off: 6-digit codes have only 10⁶ entropy, but the **15-minute expiry** + single-token-per-identifier policy + delete-on-expire/use make brute force impractical for legitimate-flow timing windows. Add per-IP rate-limiting on `/api/verify` if abuse appears.
 
-### Step 12 — Password reset (PENDING — shares Step 11 infra)
-1. Reuse `VerificationToken` (or add a sibling `PasswordResetToken` model if cleaner — same shape) and the existing Gmail SMTP sender (`src/lib/email.ts`). When Step 14's verified-domain swap lands, this step gets better deliverability for free.
-2. **UX choice — code or link?** Recommended: emit a 6-digit code (same flow as signup verification — reuse `generateVerificationCode` and the OTP-style `VerifyForm` digit-box pattern from `src/components/VerifyForm.tsx`). Codes are better for deliverability and consistent with the verification UX users already learned.
-3. `LoginForm.tsx` — "Forgot password?" link below the password field → `/forgot`.
-4. `src/app/forgot/page.tsx` + `src/app/api/password/forgot/route.ts` — accept email, mint a 15-min token (same TTL as signup verification), email it, return generic success either way (don't leak account existence).
-5. `src/app/reset/page.tsx` + `src/app/api/password/reset/route.ts` — accept email + code + new password; consume token (check expiry, delete on success), set new bcrypt hash (cost 12, same as signup), redirect to `/login?reset=1`.
-6. `LoginForm.tsx` reads `?reset=1` for a "Password updated. Sign in." toast (same pattern as `?verified=1`).
-7. New `sendPasswordResetEmail(to, code)` helper in `src/lib/email.ts` mirroring `sendVerificationEmail`. Add `passwordResetSchema` (`{ email, code: /^\d{6}$/, password: min(8) }`) to `validators.ts`.
+### Step 12 — Password reset ✅ DONE (2026-05-03)
+Reuses `VerificationToken` with a `reset:{email}` identifier prefix so reset tokens can't be used as signup verification tokens and vice versa.
+
+1. ✅ `src/lib/email.ts` — `sendPasswordResetEmail(to, code)` added; same HTML style as `sendVerificationEmail`.
+2. ✅ `src/lib/validators.ts` — `forgotPasswordSchema` (`{ email }`) and `resetPasswordSchema` (`{ email, code, password: min(8) }`).
+3. ✅ `src/app/api/password/forgot/route.ts` — looks up user, mints `VerificationToken(identifier="reset:{email}", token=code, expires=now+15min)`, fires `sendPasswordResetEmail` fire-and-forget, always returns `{ ok: true }` (no account enumeration).
+4. ✅ `src/app/api/password/reset/route.ts` — validates `(reset:{email}, code)` pair, checks expiry, bcrypt-hashes new password at cost 12, updates user, deletes token.
+5. ✅ `src/app/forgot/page.tsx` + `ForgotPasswordForm.tsx` — email form; success state shows a "code is on its way" message + link to `/reset?email=…`.
+6. ✅ `src/app/reset/page.tsx` + `ResetPasswordForm.tsx` — 6-digit OTP boxes (same auto-advance/paste/backspace pattern as `VerifyForm`) + new password + confirm + resend button (calls `/api/password/forgot` again).
+7. ✅ `src/components/LoginForm.tsx` — "Forgot password?" link inline next to the Password label; `?reset=1` shows a green "Password updated. Sign in with your new password." banner.
+
+### Step 12a — Admin settings panel ✅ DONE (2026-05-03)
+
+1. ✅ **`SiteSetting` model** — `prisma/schema.prisma`; migration `20260503000000_add_site_setting`. Keys in use: `contact.email`, `contact.phone`, `contact.location`, `social.linkedin`, `social.instagram`. `prisma/seed.ts` upserts defaults.
+2. ✅ `src/app/api/admin/settings/route.ts` — `GET` + `PATCH`; `requireAdmin()` gated; `siteSettingsSchema` validation.
+3. ✅ `src/components/admin/SiteSettingsEditor.tsx` — Contact info section (email/phone/location) + Social links section (LinkedIn, Instagram; blank = icon hidden). Single "Save settings" button.
+4. ✅ `src/components/Footer.tsx` — converted to async server component; reads all five setting keys from DB; social icons only render when URL is non-empty; hardcoded fallbacks if rows are absent.
+5. ✅ **Change password** — `src/components/admin/ChangePasswordForm.tsx` + `src/app/api/account/password/route.ts`. Route verifies current password with `bcrypt.compare`, hashes new at cost 12. Works for any logged-in user (not admin-only).
+6. ✅ `src/app/admin/settings/page.tsx` — loads current settings from DB, renders `SiteSettingsEditor` + `ChangePasswordForm` in two `glass-surface` cards.
+7. ✅ `src/app/admin/layout.tsx` — "Settings" sidebar link added under Marketplace.
 
 ### Step 13 — Marketplace listings (PENDING — design + data work)
 Turns the Coming-soon shell shipped in Step 10 into a real product surface. Carts / checkout / payments / seller accounts are **explicitly deferred** — listings start as read-only catalog content, owned and edited by the admin only.
@@ -641,8 +688,11 @@ Delete `legacy/` once every visual has been confirmed to match.
 
 - `npm run dev`, visit `/`, `/services`, `/portfolio`, `/contact` — all render.
 - Network tab on `/` shows only `/api/news` — no direct NewsAPI calls.
-- `/signup` creates a user → redirects to `/login` → `/dashboard` reachable only when signed in.
+- `/signup` creates a user → verification code emailed (or logged to console if no Gmail creds) → `/verify` accepts 6-digit code → `/login?verified=1` green banner appears.
 - Seeded admin logs in → **redirected straight to `/admin`** (not `/dashboard`); regular user logs in → `/dashboard`. Hitting `/admin` as a non-admin still bounces to `/dashboard`.
+- `/login` with wrong password shows error. Unverified account shows amber "not verified" panel with Enter code + Resend options.
+- `/forgot` with a registered email → code emailed/logged → `/reset` accepts code + new password → `/login?reset=1` green banner. Wrong code → 400 error. Expired code → 400 with "expired" message.
+- `/admin/settings` → edit contact email → reload footer → updated. Set LinkedIn/Instagram URLs → icons appear in footer. Leave blank → icons hidden. Change password → sign out → sign in with new password.
 - `/admin/services` create → new item shows on `/services`. Same for portfolio.
 - `/admin/pricing` create / edit / `featured` toggle → next request to `/#pricing` reflects the change. Unpublishing a tier hides it from the home page.
 - Submit `/contact` while signed in → row lands in `/admin/leads` AND on the submitter's `/dashboard` immediately. Submit while signed out, then sign up with the same email → the prior lead appears on the dashboard after the next visit (backfill).

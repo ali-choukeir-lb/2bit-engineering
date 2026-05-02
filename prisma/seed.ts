@@ -25,6 +25,19 @@ async function main() {
     console.log(`Backfilled emailVerified on ${backfilled.count} pre-existing user(s).`);
   }
 
+  // Site-wide settings
+  const settingDefaults = [
+    { id: "contact.email", value: "2BitEngineering@gmail.com" },
+    { id: "contact.phone", value: "+961 70 633 184" },
+    { id: "contact.location", value: "Beirut, Lebanon" },
+    { id: "social.linkedin", value: "" },
+    { id: "social.instagram", value: "" },
+  ];
+  for (const s of settingDefaults) {
+    await prisma.siteSetting.upsert({ where: { id: s.id }, update: {}, create: s });
+  }
+  console.log("Site settings seeded.");
+
   await prisma.service.upsert({
     where: { slug: "web-development" },
     update: {},
@@ -39,7 +52,6 @@ async function main() {
         "CMS integration",
         "Accessibility-first",
       ],
-      priceTier: "From $1,500",
       order: 10,
     },
   });
@@ -53,7 +65,6 @@ async function main() {
       description:
         "REST / tRPC APIs, authentication, databases, and integrations.",
       features: ["PostgreSQL", "Auth & RBAC", "Third-party integrations", "CI/CD"],
-      priceTier: "From $2,000",
       order: 20,
     },
   });
@@ -67,7 +78,6 @@ async function main() {
       description:
         "Design systems, component libraries, and UX-focused interfaces.",
       features: ["Design tokens", "Figma handoff", "Tailwind CSS", "Prototyping"],
-      priceTier: "From $900",
       order: 30,
     },
   });

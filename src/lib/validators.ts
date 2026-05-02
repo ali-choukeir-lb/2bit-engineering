@@ -69,6 +69,35 @@ export const leadUpdateSchema = z.object({
   status: z.enum(["NEW", "READ", "ARCHIVED"]),
 });
 
+const optionalUrl = z.union([z.string().trim().url().max(300), z.literal("")]);
+const optionalEmail = z.union([z.string().trim().toLowerCase().email().max(200), z.literal("")]);
+
+export const siteSettingsSchema = z.object({
+  "contact.email": z.string().trim().toLowerCase().email().max(200),
+  "contact.phone": z.string().trim().max(80),
+  "contact.location": z.string().trim().max(120),
+  "social.linkedin": optionalUrl,
+  "social.instagram": optionalUrl,
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8).max(200),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "code must be 6 digits"),
+  password: z.string().min(8).max(200),
+});
+
 export const verifyResendSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
 });

@@ -134,28 +134,37 @@ Prisma uses PascalCase / camelCase for tables and columns, so raw SQL must quote
 src/
 ├── app/                       # Next.js App Router (pages + api routes)
 │   ├── layout.tsx             # Nav + main + Footer shell
-│   ├── page.tsx               # Home (Hero + NewsStrip — blueprint rebuild pending)
+│   ├── page.tsx               # Home — single scrolling marketing page
 │   ├── globals.css            # Tailwind + glass-blue design tokens
 │   ├── login/ signup/         # Auth UI
+│   ├── forgot/ reset/         # Password reset (request code + choose new password)
+│   ├── verify/                # Email verification code entry
 │   ├── dashboard/             # requireUser; signed-in landing
 │   ├── contact/               # Standalone contact form (also nav target)
+│   ├── marketplace/           # Public Coming-soon page (admins redirect to /admin/marketplace)
 │   ├── services/              # Public services list
 │   ├── portfolio/             # Public index + [slug] case study
-│   ├── admin/                 # requireAdmin: overview, leads, services, pricing, portfolio
-│   └── api/                   # auth, signup, news, contact, leads, services, tiers, portfolio
-├── components/                # Nav, Footer (contact info + founders), Hero, NewsStrip, forms, cards
-│   └── admin/                 # LeadsTable, ServiceEditor, TierEditor, PortfolioEditor
+│   ├── admin/                 # requireAdmin: overview, leads, services, pricing, portfolio, marketplace, settings
+│   └── api/                   # auth, signup, verify, news, contact, leads, services, tiers, portfolio
+│       ├── account/password/  # POST — change password (any logged-in user)
+│       └── admin/settings/    # GET + PATCH — site settings (contact info, social links)
+├── components/                # Nav, Footer (DB-backed contact + social icons), Hero, NewsStrip, forms, cards
+│   ├── ForgotPasswordForm.tsx
+│   ├── ResetPasswordForm.tsx
+│   ├── VerifyForm.tsx
+│   └── admin/                 # LeadsTable, ServiceEditor, TierEditor, PortfolioEditor, ChangePasswordForm, SiteSettingsEditor
 └── lib/
     ├── prisma.ts              # PrismaClient singleton
     ├── auth.ts                # NextAuth v5 (Credentials provider)
     ├── authz.ts               # requireUser / requireAdmin helpers
     ├── news.ts                # Server-only NewsAPI fetch + 15-min cache
-    └── validators.ts          # Zod schemas (incl. leadUpdateSchema, tierSchema)
+    ├── email.ts               # Nodemailer Gmail SMTP — verification, password reset, lead notification
+    └── validators.ts          # Zod schemas (incl. siteSettingsSchema, changePasswordSchema, resetPasswordSchema)
 
 prisma/
 ├── schema.prisma              # Data model — source of truth
 ├── migrations/                # Generated SQL history
-└── seed.ts                    # Initial admin + sample services/portfolio
+└── seed.ts                    # Initial admin + sample services/portfolio + site settings
 
 legacy/                        # Original static prototype (reference while porting; safe to delete later)
 ```
@@ -212,16 +221,17 @@ A `node` process (usually a `next dev` worker that survived Ctrl+C) is holding t
 - **Marketplace placeholder surface** — public `/marketplace` Coming-soon page; admins auto-redirect to `/admin/marketplace`, which is a placeholder shell structured to evolve into the real listings editor (sidebar entry + overview card included).
 - **Email verification on signup** — Gmail SMTP via nodemailer (Google App Password); new `VerificationToken` model; 6-digit numeric code emailed (15-minute TTL); `/verify` page renders **6 separate digit boxes** with auto-advance, backspace navigation, paste-to-fill, and auto-submit on the 6th digit; login is blocked until verified, with `/api/auth/email-status` probe + resend flow + "Enter your code" deep-link on `/login`. Gmail credentials are optional in dev — `src/lib/email.ts` falls back to logging the code to the server console.
 - **Lead email notifications** — when the contact form is submitted, an email is fired to `ADMIN_NOTIFY_EMAIL` (falls back to `GMAIL_USER`) with the sender's name, email, and message. Fire-and-forget so a flaky sender never blocks the 201 response. Dev fallback prints to server console if Gmail creds are absent.
+- **Password reset** — "Forgot password?" link on `/login` → `/forgot` page emails a 6-digit code (same token infra + digit-box UI as email verification, 15-min TTL) → `/reset` page accepts the code + new password. Redirects to `/login?reset=1` on success.
+- **Admin settings panel** — `/admin/settings` has two sections: (1) **Site settings** — contact info (email, phone, location) and social links (LinkedIn, Instagram) stored in the `SiteSetting` DB table; footer reads these live so changes take effect immediately. Social icons are hidden when their URL is blank. (2) **Change password** — current password verified with bcrypt before updating; route is `/api/account/password` and works for any logged-in user.
 
 ### Next (priority order)
 
-1. **Password reset** — reuses the email-verification token infrastructure + Gmail sender; "Forgot password?" link on `/login`, request + reset routes, 15-min token TTL like signup.
-2. **Verified-domain email sender** — owner-supplied. Free Gmail-as-transactional-sender deliverability is poor (recipients land in spam). Buying a domain and switching the sender to Resend / SES with SPF + DKIM + DMARC is the real fix; until then, recipients should mark the first verification email "Not spam" to train Gmail.
-3. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + a Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts / checkout / payments explicitly deferred.
-4. VPS deploy notes (PM2 / Nginx / Let's Encrypt).
+1. **VPS deploy** (PM2 / Nginx / Let's Encrypt) — site isn't hosted yet; do this before going live.
+2. **Verified-domain email sender** — owner-supplied. Free Gmail deliverability is poor (recipients land in spam). Buy a domain, switch to Resend / SES with SPF + DKIM + DMARC. Until then, recipients should mark the first email "Not spam".
+3. **Marketplace listings** — `Listing` model + admin editor at `/admin/marketplace` (drops into the placeholder's existing shell) + Live-mode flag that flips `/marketplace` from Coming-soon to a real grid. Carts / checkout / payments explicitly deferred.
+4. **Fill in social links** — go to `/admin/settings` and paste in the real LinkedIn and Instagram URLs. Leave blank to hide the icon.
 5. `/api/upload` + file picker for portfolio images (admin currently only accepts pasted URLs).
 6. `/api/subscribe` + `Subscriber` table to wire up the newsletter form (UI in place, posts to `#contact` until then).
-7. Owner-supplied values in the footer — real social URLs and a valid `mailto:` (the placeholder `2-bit-engineering.com` is missing the local part).
-8. Swap `ADMIN_NOTIFY_EMAIL` link in notification email from `localhost:3000` to the real production domain once VPS deploy is live.
+7. Swap `localhost:3000` link in lead notification emails to the real production domain once VPS deploy is live.
 
 See [HANDOFF.md §9](HANDOFF.md) for the full pending table and [§10](HANDOFF.md) for step-by-step plans.

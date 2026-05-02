@@ -85,6 +85,12 @@ model Tier {
   @@index([published, order])
 }
 
+model SiteSetting {
+  id        String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 model Portfolio {
   id          String   @id @default(cuid())
   slug        String   @unique

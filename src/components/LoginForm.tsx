@@ -18,6 +18,7 @@ export default function LoginForm() {
   const justRegistered = params.get("registered") === "1";
   const checkInbox = params.get("verify") === "1";
   const justVerified = params.get("verified") === "1";
+  const justReset = params.get("reset") === "1";
   const callbackUrl = params.get("callbackUrl");
 
   const [email, setEmail] = useState("");
@@ -99,6 +100,11 @@ export default function LoginForm() {
           Email verified. You can sign in now.
         </p>
       )}
+      {justReset && (
+        <p className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+          Password updated. Sign in with your new password.
+        </p>
+      )}
 
       <label className="flex flex-col gap-1 text-sm text-on-secondary">
         Email
@@ -112,8 +118,13 @@ export default function LoginForm() {
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-on-secondary">
-        Password
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-on-secondary">Password</span>
+          <Link href="/forgot" className="text-xs text-on-secondary/70 underline hover:text-[#bfefff]">
+            Forgot password?
+          </Link>
+        </div>
         <input
           type="password"
           required
@@ -122,7 +133,7 @@ export default function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           className="rounded-md border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-on-secondary focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)]"
         />
-      </label>
+      </div>
 
       {status.kind === "error" && (
         <p className="rounded-md border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-100">

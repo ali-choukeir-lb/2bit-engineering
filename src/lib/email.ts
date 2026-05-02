@@ -91,6 +91,38 @@ export function generateVerificationCode(): string {
   return randomInt(0, 1_000_000).toString().padStart(6, "0");
 }
 
+export async function sendPasswordResetEmail(to: string, code: string) {
+  const subject = "Reset your 2-bit Engineering password";
+  const text = [
+    "You requested a password reset for your 2-bit Engineering account.",
+    "",
+    `Your reset code is: ${code}`,
+    "",
+    "Enter this code on the reset page to choose a new password.",
+    "The code expires in 15 minutes.",
+    "",
+    "If you didn't request a reset, you can ignore this message.",
+  ].join("\n");
+  const html = `
+    <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <h2 style="margin: 0 0 16px;">Password reset</h2>
+      <p>Enter this code to choose a new password for your 2-bit Engineering account:</p>
+      <p style="margin: 24px 0;">
+        <span style="display:inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 32px; font-weight: 700; letter-spacing: 8px; padding: 14px 24px; background:#0a3a8c; color:#fff; border-radius:10px;">
+          ${code}
+        </span>
+      </p>
+      <p style="font-size:13px; color:#475569;">
+        The code expires in 15 minutes.
+      </p>
+      <p style="font-size:12px; color:#94a3b8; margin-top:32px;">
+        If you didn't request a password reset, you can ignore this message.
+      </p>
+    </div>
+  `;
+  return send({ to, subject, text, html });
+}
+
 export async function sendLeadNotificationEmail(lead: {
   name: string;
   email: string;
