@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { ScanLine } from "@/components/ui/ScanLine";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-24 text-center">
+    <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-10 text-center">
+      <ScanLine />
       <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
       <div
         aria-hidden
@@ -17,16 +19,16 @@ export default function Hero() {
 
       <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
         <span className="eyebrow">Web · Backend · Design</span>
-        <h1 className="h-display text-5xl font-bold leading-[1.05] md:text-7xl lg:text-8xl">
+        <h1 className="h-display text-5xl font-bold leading-[1.08] md:text-6xl lg:text-7xl">
           Building solutions
           <br />
           from the BITS up.
         </h1>
-        <p className="mt-6 max-w-2xl text-lg text-on-secondary/85 md:text-xl">
+        <p className="mt-4 max-w-2xl text-base text-on-secondary/85 md:text-lg">
           2-bit Engineering ships production-ready web, API, and design work for
           businesses that need to move fast without skipping the fundamentals.
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link href="#contact" className="btn-glass">
             Start your project
           </Link>
