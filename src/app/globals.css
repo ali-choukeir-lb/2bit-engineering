@@ -46,6 +46,18 @@ html {
   }
 }
 
+@layer utilities {
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer components {
   .btn-glass {
     @apply inline-flex items-center justify-center rounded-lg px-5 py-2.5 font-bold text-on-secondary;

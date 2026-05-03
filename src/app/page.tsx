@@ -6,6 +6,7 @@ import ServiceCard from "@/components/ServiceCard";
 import PortfolioCard from "@/components/PortfolioCard";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/sections/Faq";
+import RevealInit from "@/components/ui/RevealInit";
 
 const features = [
   {
@@ -104,7 +105,7 @@ export default async function HomePage() {
       <Hero />
 
       {/* SERVICES ---------------------------------------------------------- */}
-      <section id="services" className="relative px-5 py-24 md:py-28">
+      <section id="services" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 max-w-2xl">
             <span className="eyebrow">What we do</span>
@@ -128,7 +129,7 @@ export default async function HomePage() {
       </section>
 
       {/* ABOUT / WHY US ---------------------------------------------------- */}
-      <section id="about" className="relative px-5 py-24 md:py-28">
+      <section id="about" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 max-w-2xl">
             <span className="eyebrow">Why 2-bit</span>
@@ -156,7 +157,7 @@ export default async function HomePage() {
       </section>
 
       {/* PORTFOLIO --------------------------------------------------------- */}
-      <section id="portfolio" className="relative px-5 py-24 md:py-28">
+      <section id="portfolio" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
@@ -187,7 +188,7 @@ export default async function HomePage() {
       </section>
 
       {/* PRICING ----------------------------------------------------------- */}
-      <section id="pricing" className="relative px-5 py-24 md:py-28">
+      <section id="pricing" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 max-w-2xl">
             <span className="eyebrow">Pricing</span>
@@ -261,7 +262,7 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ --------------------------------------------------------------- */}
-      <section id="faq" className="relative px-5 py-24 md:py-28">
+      <section id="faq" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_2fr]">
           <header className="max-w-md">
             <span className="eyebrow">FAQ</span>
@@ -279,7 +280,7 @@ export default async function HomePage() {
       </section>
 
       {/* TESTIMONIALS ------------------------------------------------------ */}
-      <section id="testimonials" className="relative px-5 py-24 md:py-28">
+      <section id="testimonials" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 max-w-2xl">
             <span className="eyebrow">Kind words</span>
@@ -312,14 +313,14 @@ export default async function HomePage() {
       </section>
 
       {/* NEWS -------------------------------------------------------------- */}
-      <section id="news" className="relative px-5 py-16 md:py-20">
+      <section id="news" data-reveal className="relative px-5 py-16 md:py-20">
         <div className="mx-auto max-w-6xl">
           <NewsStrip />
         </div>
       </section>
 
       {/* NEWSLETTER -------------------------------------------------------- */}
-      <section id="newsletter" className="relative px-5 py-20">
+      <section id="newsletter" data-reveal className="relative px-5 py-20">
         <div className="mx-auto max-w-3xl">
           <div className="glass-card rounded-2xl p-8 text-center md:p-12">
             <span className="eyebrow">Stay in the loop</span>
@@ -360,7 +361,7 @@ export default async function HomePage() {
       </section>
 
       {/* CONTACT ----------------------------------------------------------- */}
-      <section id="contact" className="relative px-5 py-24 md:py-28">
+      <section id="contact" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1fr]">
           <header className="flex flex-col gap-4">
             <span className="eyebrow">Contact</span>
@@ -393,6 +394,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <RevealInit />
     </>
   );
 }

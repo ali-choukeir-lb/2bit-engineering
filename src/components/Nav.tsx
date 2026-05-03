@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getOptionalUser } from "@/lib/authz";
 import { signOut } from "@/lib/auth";
 import MobileMenu from "@/components/MobileMenu";
-import Logo from "@/components/Logo";
+import LogoLink from "@/components/LogoLink";
 
 const links = [
   { href: "/#services", label: "Services" },
@@ -27,9 +27,7 @@ export default async function Nav() {
   return (
     <header className="glass-surface sticky top-0 z-50 px-5 py-3">
       <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
-        <Link href="/" className="flex-shrink-0">
-          <Logo />
-        </Link>
+        <LogoLink />
 
         <ul className="hidden items-center gap-3 lg:flex">
           {links.map((l) => (

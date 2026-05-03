@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ScanLine } from "@/components/ui/ScanLine";
+import ParticleMesh from "@/components/ui/ParticleMesh";
 
 export default function Hero() {
   return (
     <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-10 text-center">
-      <ScanLine />
+      <ParticleMesh />
       <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
       <div
         aria-hidden
@@ -17,7 +17,7 @@ export default function Hero() {
         style={{ background: "radial-gradient(circle, rgba(159,231,255,0.18), transparent 60%)" }}
       />
 
-      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
+<div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
         <span className="eyebrow">Web · Backend · Design</span>
         <h1 className="h-display text-5xl font-bold leading-[1.08] md:text-6xl lg:text-7xl">
           Building solutions
