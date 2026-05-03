@@ -23,6 +23,7 @@ export default function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [pending, startTransition] = useTransition();
   const [resending, startResend] = useTransition();
@@ -83,56 +84,71 @@ export default function LoginForm() {
     });
   }
 
+  const inputClass =
+    "w-full rounded-lg border border-[var(--glass-border)] bg-white/5 px-4 py-2.5 text-on-secondary placeholder:text-on-secondary/30 focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)] focus:border-blue-500/50 transition-colors";
+
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {justRegistered && (
-        <p className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+        <p className="rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
           Account created. Sign in to continue.
         </p>
       )}
       {checkInbox && (
-        <p className="rounded-md border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-sm text-sky-100">
+        <p className="rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-sm text-sky-100">
           Account created. Check your inbox for a verification link before signing in.
         </p>
       )}
       {justVerified && (
-        <p className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+        <p className="rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
           Email verified. You can sign in now.
         </p>
       )}
       {justReset && (
-        <p className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+        <p className="rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
           Password updated. Sign in with your new password.
         </p>
       )}
 
-      <label className="flex flex-col gap-1 text-sm text-on-secondary">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-on-secondary/80">
         Email
         <input
           type="email"
           required
           autoComplete="email"
+          placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-on-secondary focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)]"
+          className={inputClass}
         />
       </label>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-on-secondary">Password</span>
-          <Link href="/forgot" className="text-xs text-on-secondary/70 underline hover:text-[#bfefff]">
+          <span className="text-sm font-medium text-on-secondary/80">Password</span>
+          <Link href="/forgot" className="text-xs text-blue-400/80 hover:text-blue-300 transition-colors">
             Forgot password?
           </Link>
         </div>
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-on-secondary focus:outline-none focus:ring-2 focus:ring-[var(--glow-blue)]"
-        />
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={`${inputClass} pr-10`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-on-secondary/40 hover:text-on-secondary/80 transition-colors"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff /> : <Eye />}
+          </button>
+        </div>
       </div>
 
       {status.kind === "error" && (
@@ -182,12 +198,31 @@ export default function LoginForm() {
         {pending ? "Signing in…" : "Sign in"}
       </button>
 
-      <p className="text-sm text-on-secondary/80">
+      <p className="text-center text-sm text-on-secondary/60">
         No account?{" "}
-        <Link href="/signup" className="underline hover:text-[#bfefff]">
+        <Link href="/signup" className="text-blue-400/80 transition-colors hover:text-blue-300">
           Create one
         </Link>
       </p>
     </form>
   );
+}
+
+function Eye() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+function EyeOff() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  )
 }

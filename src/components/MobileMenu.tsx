@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-type NavLink = { href: string; label: string };
+type NavLink = { href: string; label: string; hash?: string | null };
 
 type Props = {
   links: NavLink[];
@@ -13,12 +14,19 @@ type Props = {
 
 export default function MobileMenu({ links, account, signOutAction }: Props) {
   const [open, setOpen] = useState(false);
+  const [hash, setHash] = useState("");
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setHash(window.location.hash.replace("#", ""));
+    const onHash = () => setHash(window.location.hash.replace("#", ""));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
@@ -29,6 +37,11 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
   }, [open]);
 
   const close = () => setOpen(false);
+
+  function isActive(l: NavLink) {
+    if (!l.hash) return pathname === l.href;
+    return pathname === "/" && hash === l.hash;
+  }
 
   return (
     <>
@@ -45,61 +58,60 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
 
       {open && (
         <>
-          <div
-            aria-hidden
-            onClick={close}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-black/50 backdrop-blur-sm"
-          />
+          <div aria-hidden onClick={close} className="fixed inset-x-0 bottom-0 top-16 z-40 bg-black/50 backdrop-blur-sm" />
           <div className="fixed inset-x-0 top-16 z-50 px-4 pt-3">
             <div
               id="mobile-menu-panel"
               role="dialog"
               aria-modal="true"
               aria-label="Site navigation"
-              className="glass-card mx-auto max-w-[1200px] rounded-2xl p-3 shadow-xl"
+              className="glass-card mx-auto max-w-[1200px] overflow-hidden rounded-2xl shadow-xl"
             >
-              <nav className="flex flex-col">
-                {links.map((l) => (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    onClick={close}
-                    className="nav-link block rounded-xl px-4 py-3 text-base hover:bg-white/5"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
+              {/* eyebrow */}
+              <div className="border-b border-[var(--glass-border)]/50 px-5 py-3">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-on-secondary/40">Navigation</span>
+              </div>
 
-                <div className="mt-2 border-t border-[var(--glass-border)]/60 pt-2">
-                  {account ? (
-                    <>
-                      <Link
-                        href={account.href}
-                        onClick={close}
-                        className="nav-link block rounded-xl px-4 py-3 text-base hover:bg-white/5"
-                      >
-                        {account.label}
-                      </Link>
-                      <form action={signOutAction}>
-                        <button
-                          type="submit"
-                          className="nav-link block w-full rounded-xl px-4 py-3 text-left text-base hover:bg-white/5"
-                        >
-                          Sign out
-                        </button>
-                      </form>
-                    </>
-                  ) : (
+              <nav className="flex flex-col p-3">
+                {links.map((l) => {
+                  const active = isActive(l);
+                  return (
                     <Link
-                      href="/login"
-                      onClick={close}
-                      className="nav-link block rounded-xl px-4 py-3 text-base hover:bg-white/5"
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => { l.hash && setHash(l.hash); close(); }}
+                      className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base font-bold transition-colors hover:bg-white/5 ${active ? "text-[#bfefff]" : "text-on-secondary"}`}
                     >
-                      Login
+                      {active && <span className="text-blue-400">/</span>}
+                      {l.label}
                     </Link>
-                  )}
-                </div>
+                  );
+                })}
               </nav>
+
+              {/* auth section */}
+              <div className="border-t border-[var(--glass-border)]/50 p-3">
+                {account ? (
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href={account.href}
+                      onClick={close}
+                      className="btn-ghost w-full justify-center py-2 text-sm"
+                    >
+                      {account.label}
+                    </Link>
+                    <form action={signOutAction}>
+                      <button type="submit" className="nav-link w-full rounded-xl px-4 py-2 text-center text-sm hover:bg-white/5">
+                        Sign out
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <Link href="/login" onClick={close} className="btn-ghost w-full justify-center py-2 text-sm">
+                    Login
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </>
@@ -110,15 +122,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
 
 function BurgerIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
       <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
   );
@@ -126,15 +130,7 @@ function BurgerIcon() {
 
 function CloseIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );

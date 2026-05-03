@@ -3,14 +3,15 @@ import { getOptionalUser } from "@/lib/authz";
 import { signOut } from "@/lib/auth";
 import MobileMenu from "@/components/MobileMenu";
 import LogoLink from "@/components/LogoLink";
+import NavLinks from "@/components/NavLinks";
 
 const links = [
-  { href: "/#services", label: "Services" },
-  { href: "/#portfolio", label: "Portfolio" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/marketplace", label: "Marketplace" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/#services", label: "Services", hash: "services" },
+  { href: "/#portfolio", label: "Portfolio", hash: "portfolio" },
+  { href: "/#pricing", label: "Pricing", hash: "pricing" },
+  { href: "/marketplace", label: "Marketplace", hash: null },
+  { href: "/#faq", label: "FAQ", hash: "faq" },
+  { href: "/#contact", label: "Contact", hash: "contact" },
 ];
 
 async function signOutAction() {
@@ -26,40 +27,31 @@ export default async function Nav() {
 
   return (
     <header className="glass-surface sticky top-0 z-50 px-5 py-3">
-      <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
+      <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 lg:grid lg:grid-cols-[auto_1fr_auto]">
         <LogoLink />
 
-        <ul className="hidden items-center gap-3 lg:flex">
-          {links.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className="nav-link">
-                {l.label}
-              </Link>
-            </li>
-          ))}
+        <ul className="mx-auto hidden w-fit items-center gap-1 rounded-full border border-[var(--glass-border)] bg-white/[0.04] px-3 py-1 lg:flex">
+          <NavLinks />
+        </ul>
+
+        <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <>
-              <li>
-                <Link href={accountHref} className="nav-link">
-                  {accountLabel}
-                </Link>
-              </li>
-              <li>
-                <form action={signOutAction}>
-                  <button type="submit" className="nav-link">
-                    Sign out
-                  </button>
-                </form>
-              </li>
+              <Link href={accountHref} className="btn-ghost px-4 py-1.5 text-sm">
+                {accountLabel}
+              </Link>
+              <form action={signOutAction}>
+                <button type="submit" className="nav-link text-sm">
+                  Sign out
+                </button>
+              </form>
             </>
           ) : (
-            <li>
-              <Link href="/login" className="nav-link">
-                Login
-              </Link>
-            </li>
+            <Link href="/login" className="btn-ghost px-4 py-1.5 text-sm">
+              Login
+            </Link>
           )}
-        </ul>
+        </div>
 
         <div className="lg:hidden">
           <MobileMenu
