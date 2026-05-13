@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { resetPasswordSchema } from "@/lib/validators";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 const RESET_PREFIX = "reset:";
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`reset:${getIp(req)}`, 10, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
   let body: unknown;
   try {
     body = await req.json();
@@ -45,7 +49,7 @@ export async function POST(req: Request) {
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
-    return NextResponse.json({ error: "No account found for that email." }, { status: 400 });
+    return NextResponse.json({ error: "That code doesn't match. Check your inbox or request a new one." }, { status: 400 });
   }
 
   const hash = await bcrypt.hash(password, 12);

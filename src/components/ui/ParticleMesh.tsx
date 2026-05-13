@@ -6,7 +6,7 @@ export default function ParticleMesh() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
+    const canvas = canvasRef.current!
     if (!canvas) return
     const ctx = canvas.getContext('2d')!
     const mouse = { x: -999, y: -999 }

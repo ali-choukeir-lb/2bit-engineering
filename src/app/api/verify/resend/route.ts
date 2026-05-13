@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyResendSchema } from "@/lib/validators";
 import { generateVerificationCode, sendVerificationEmail } from "@/lib/email";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 const TOKEN_TTL_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`resend:${getIp(req)}`, 3, 15 * 60 * 1000)) {
+    return NextResponse.json({ ok: true }); // still 200 to avoid oracle
+  }
   let body: unknown;
   try {
     body = await req.json();

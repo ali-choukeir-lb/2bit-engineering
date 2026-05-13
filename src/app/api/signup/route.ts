@@ -3,10 +3,14 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validators";
 import { generateVerificationCode, sendVerificationEmail } from "@/lib/email";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 const TOKEN_TTL_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`signup:${getIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
   let body: unknown;
   try {
     body = await req.json();

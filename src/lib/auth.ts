@@ -13,12 +13,6 @@ declare module "next-auth" {
   }
 }
 
-declare module "next-auth/jwt" {
-  interface JWT {
-    id?: string;
-    role?: "USER" | "ADMIN";
-  }
-}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -62,8 +56,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      if (token.id) session.user.id = token.id;
-      if (token.role) session.user.role = token.role;
+      if (token.id) session.user.id = token.id as string;
+      if (token.role) session.user.role = token.role as "USER" | "ADMIN";
       return session;
     },
   },

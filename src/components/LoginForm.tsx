@@ -57,7 +57,7 @@ export default function LoginForm() {
         setStatus({ kind: "error", message: "Invalid email or password" });
         return;
       }
-      let destination = callbackUrl;
+      let destination = (callbackUrl && callbackUrl.startsWith("/")) ? callbackUrl : null;
       if (!destination) {
         const session = await getSession();
         destination = session?.user?.role === "ADMIN" ? "/admin" : "/dashboard";
@@ -125,13 +125,14 @@ export default function LoginForm() {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-on-secondary/80">Password</span>
+          <label htmlFor="login-password" className="text-sm font-medium text-on-secondary/80">Password</label>
           <Link href="/forgot" className="text-xs text-blue-400/80 hover:text-blue-300 transition-colors">
             Forgot password?
           </Link>
         </div>
         <div className="relative">
           <input
+            id="login-password"
             type={showPassword ? "text" : "password"}
             required
             autoComplete="current-password"

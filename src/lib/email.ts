@@ -171,6 +171,40 @@ export async function sendBroadcastEmail(
   }
 }
 
+export async function sendLeadReplyEmail({
+  to,
+  toName,
+  replyBody,
+}: {
+  to: string;
+  toName: string;
+  replyBody: string;
+}): Promise<SendResult> {
+  const subject = `Re: Your inquiry — 2-bit Engineering`;
+  const text = [
+    `Hi ${toName},`,
+    "",
+    replyBody,
+    "",
+    "—",
+    "2-bit Engineering",
+    "2bitengineering.com",
+  ].join("\n");
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0f172a;">
+      <h2 style="margin:0 0 8px;color:#0a1a2c;">2-bit Engineering</h2>
+      <p style="margin:0 0 20px;">Hi ${toName},</p>
+      <div style="margin:0 0 24px;padding:16px 20px;background:#f1f5f9;border-left:3px solid #0a3a8c;border-radius:4px;white-space:pre-wrap;line-height:1.6;">
+        ${replyBody.replace(/\n/g, "<br>")}
+      </div>
+      <p style="font-size:12px;color:#94a3b8;">
+        2-bit Engineering &middot; 2bitengineering.com
+      </p>
+    </div>
+  `;
+  return send({ to, subject, text, html });
+}
+
 export async function sendLeadNotificationEmail(lead: {
   name: string;
   email: string;
@@ -184,7 +218,7 @@ export async function sendLeadNotificationEmail(lead: {
     `Email:   ${lead.email}`,
     `Message: ${lead.message}`,
     "",
-    "View in admin: http://localhost:3000/admin/leads",
+    `View in admin: ${process.env.AUTH_URL ?? "http://localhost:3000"}/admin/leads`,
   ].join("\n");
   const html = `
     <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0f172a;">

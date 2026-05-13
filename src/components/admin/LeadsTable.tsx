@@ -23,7 +23,36 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
   const [leads, setLeads] = useState(initialLeads);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replySending, setReplySending] = useState<string | null>(null);
+  const [replySent, setReplySent] = useState<Record<string, boolean>>({});
+  const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
   const [, startTransition] = useTransition();
+
+  function sendReply(lead: LeadRow) {
+    const message = replyDrafts[lead.id]?.trim();
+    if (!message) return;
+    setReplySending(lead.id);
+    setReplyErrors((prev) => ({ ...prev, [lead.id]: "" }));
+    startTransition(async () => {
+      const res = await fetch(`/api/leads/${lead.id}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      if (res.ok) {
+        setReplySent((prev) => ({ ...prev, [lead.id]: true }));
+        setReplyDrafts((prev) => ({ ...prev, [lead.id]: "" }));
+        if (lead.status === "NEW") {
+          setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, status: "READ" } : l)));
+        }
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setReplyErrors((prev) => ({ ...prev, [lead.id]: data.error ?? "Failed to send." }));
+      }
+      setReplySending(null);
+    });
+  }
 
   function updateStatus(id: string, status: LeadStatus) {
     setBusyId(id);
@@ -133,8 +162,49 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
                 </tr>
                 {isOpen && (
                   <tr className="border-b border-[var(--glass-border)]/40 bg-black/10">
-                    <td colSpan={4} className="px-4 py-4">
+                    <td colSpan={4} className="px-4 py-4 space-y-4">
                       <p className="whitespace-pre-wrap text-on-secondary/90">{lead.message}</p>
+                      <div className="border-t border-[var(--glass-border)]/40 pt-4 space-y-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-on-secondary/50">
+                          Reply to {lead.email}
+                        </p>
+                        {replySent[lead.id] ? (
+                          <div className="flex items-center gap-2 text-sm text-emerald-300">
+                            <span>&#10003;</span>
+                            <span>Reply sent to {lead.name}.</span>
+                            <button
+                              type="button"
+                              className="ml-2 text-xs text-on-secondary/50 hover:text-on-secondary underline"
+                              onClick={() => setReplySent((prev) => ({ ...prev, [lead.id]: false }))}
+                            >
+                              Send another
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <textarea
+                              rows={4}
+                              placeholder="Type your reply…"
+                              value={replyDrafts[lead.id] ?? ""}
+                              onChange={(e) =>
+                                setReplyDrafts((prev) => ({ ...prev, [lead.id]: e.target.value }))
+                              }
+                              className="w-full rounded-lg border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-sm text-on-secondary placeholder:text-on-secondary/40 focus:outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
+                            />
+                            {replyErrors[lead.id] && (
+                              <p className="text-xs text-red-300">{replyErrors[lead.id]}</p>
+                            )}
+                            <button
+                              type="button"
+                              disabled={replySending === lead.id || !replyDrafts[lead.id]?.trim()}
+                              onClick={() => sendReply(lead)}
+                              className="btn-glass px-4 py-1.5 text-sm disabled:opacity-50"
+                            >
+                              {replySending === lead.id ? "Sending…" : "Send reply"}
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}

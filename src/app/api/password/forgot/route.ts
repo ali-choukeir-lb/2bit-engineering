@@ -5,11 +5,15 @@ import {
   generateVerificationCode,
   sendPasswordResetEmail,
 } from "@/lib/email";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 const RESET_PREFIX = "reset:";
 const TTL_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`forgot:${getIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ ok: true }); // still return 200 to avoid oracle
+  }
   let body: unknown;
   try {
     body = await req.json();
