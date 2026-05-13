@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
 import NewsStrip from "@/components/NewsStrip";
@@ -6,6 +7,7 @@ import ServiceCard from "@/components/ServiceCard";
 import PortfolioCard from "@/components/PortfolioCard";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/sections/Faq";
+import NewsletterForm from "@/components/NewsletterForm";
 import RevealInit from "@/components/ui/RevealInit";
 
 const features = [
@@ -65,23 +67,57 @@ const faqItems = [
 const testimonials = [
   {
     quote:
-      "They delivered a full marketing site, admin, and lead pipeline in five weeks — and we own every line of it. That's rare.",
-    name: "Operations lead",
-    role: "B2B services, Beirut",
+      "I finally have an online presence that reflects what I do. The platform is clean, easy to navigate, and my clients always comment on how professional it looks.",
+    name: "Maysaa",
+    role: "Wellness coach",
+    rating: 4,
+    image: "/testimonial/maysaa.png",
   },
   {
     quote:
-      "The conversation was always about whether the feature actually moved the needle, not how long it would take to build. Saved us a quarter of scope.",
-    name: "Founder",
-    role: "Early-stage SaaS",
+      "Our students now have one place for all their lectures and course material. The structure is exactly what we needed and the platform has been rock-solid since launch.",
+    name: "E-Learn Team",
+    role: "Online learning platform",
+    rating: 4.5,
+    image: "/testimonial/elearn.png",
   },
   {
     quote:
-      "Clean code, real tests, and a deploy story we could hand to our own ops team on day one. Felt like an internal team, not a contractor.",
-    name: "CTO",
-    role: "Logistics platform",
+      "Lingora went from a concept to a fully working language platform with courses and quizzes across three languages. Fast delivery, clean code, and a smooth handover.",
+    name: "Lingora",
+    role: "Language learning platform",
+    rating: 4,
+    image: "/testimonial/lingora.png",
   },
 ];
+
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <div className="flex gap-0.5 text-amber-400" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((star) => {
+        const full = rating >= star;
+        const half = !full && rating + 0.5 >= star;
+        return (
+          <span key={star} className="relative inline-block size-4">
+            <svg viewBox="0 0 24 24" className="absolute inset-0 size-4" fill="none">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            {(full || half) && (
+              <svg
+                viewBox="0 0 24 24"
+                className="absolute inset-0 size-4"
+                fill="currentColor"
+                style={half ? { clipPath: "inset(0 50% 0 0)" } : undefined}
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const [services, portfolio, tiers] = await Promise.all([
@@ -103,6 +139,12 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+
+      {/* Hero → Services transition */}
+      <div aria-hidden className="relative mx-auto h-px max-w-2xl overflow-visible">
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+        <div className="absolute -inset-y-2 inset-x-0 blur-lg bg-gradient-to-r from-transparent via-primary/25 to-transparent" />
+      </div>
 
       {/* SERVICES ---------------------------------------------------------- */}
       <section id="services" data-reveal className="relative px-5 py-24 md:py-28">
@@ -150,6 +192,65 @@ export default async function HomePage() {
               >
                 <h3 className="text-lg font-bold text-on-secondary">{f.title}</h3>
                 <p className="text-on-secondary/85">{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW WE WORK ------------------------------------------------------- */}
+      <section id="process" data-reveal className="relative px-5 py-24 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <header className="mb-16 max-w-2xl">
+            <span className="eyebrow">How we work</span>
+            <h2 className="h-display text-4xl font-bold md:text-5xl">
+              From brief to live in four steps.
+            </h2>
+            <p className="mt-4 text-lg text-on-secondary/85">
+              No surprises, no scope creep. Every engagement follows the same
+              clear path from first call to handover.
+            </p>
+          </header>
+
+          <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {/* connector line (desktop only) */}
+            <div
+              aria-hidden
+              className="absolute top-8 left-0 right-0 hidden h-px lg:block"
+              style={{
+                background: "linear-gradient(90deg, transparent 4%, rgba(14,143,207,0.35) 20%, rgba(14,143,207,0.35) 80%, transparent 96%)",
+              }}
+            />
+
+            {[
+              { step: "01", title: "Discovery call", body: "30 minutes, no obligation. We learn what you need, you learn how we work. If we're not a fit, we'll say so." },
+              { step: "02", title: "Scope & proposal", body: "Fixed scope, fixed price. No hourly drift. You approve the plan before a single line of code is written." },
+              { step: "03", title: "Build & review", body: "Regular check-ins as we build. You see real progress — not a big reveal at the end." },
+              { step: "04", title: "Deploy & hand over", body: "We deploy, document, and hand over the repo, database, and server config. You own everything." },
+            ].map((s) => (
+              <article
+                key={s.step}
+                className="glass-card group relative flex flex-col gap-5 rounded-2xl p-6 pt-7 cursor-default"
+                style={{ borderTop: "2px solid rgba(14,143,207,0.55)" }}
+              >
+                {/* glowing step badge */}
+                <div
+                  className="absolute -top-4 left-6 flex size-8 items-center justify-center rounded-full text-xs font-bold text-white transition-all duration-300 group-hover:scale-110"
+                  style={{
+                    background: "var(--glass-blue)",
+                    border: "1px solid rgba(14,143,207,0.7)",
+                    boxShadow: "0 0 12px rgba(14,143,207,0.5)",
+                  }}
+                >
+                  {s.step}
+                </div>
+
+                <h3 className="mt-2 text-lg font-bold text-on-secondary transition-colors duration-300 group-hover:text-[#bfefff]">
+                  {s.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-on-secondary/75 transition-colors duration-300 group-hover:text-on-secondary/90">
+                  {s.body}
+                </p>
               </article>
             ))}
           </div>
@@ -295,16 +396,27 @@ export default async function HomePage() {
                 key={t.name}
                 className="glass-card flex h-full flex-col gap-5 rounded-2xl p-6"
               >
-                <span
-                  aria-hidden
-                  className="font-display text-5xl leading-none text-primary/70"
-                >
-                  &ldquo;
-                </span>
+                <div className="flex items-center justify-between">
+                  <span aria-hidden className="font-display text-5xl leading-none text-primary/70">
+                    &ldquo;
+                  </span>
+                  <StarRating rating={t.rating} />
+                </div>
+
                 <blockquote className="text-on-secondary/90">{t.quote}</blockquote>
-                <figcaption className="mt-auto border-t border-[var(--glass-border)] pt-4 text-sm">
-                  <div className="font-bold text-on-secondary">{t.name}</div>
-                  <div className="text-on-secondary/70">{t.role}</div>
+
+                <figcaption className="mt-auto flex items-center gap-3 border-t border-[var(--glass-border)] pt-4">
+                  <Image
+                    src={t.image}
+                    alt={t.name}
+                    width={48}
+                    height={48}
+                    className="size-12 rounded-lg object-contain"
+                  />
+                  <div className="text-sm">
+                    <div className="font-bold text-on-secondary">{t.name}</div>
+                    <div className="text-on-secondary/70">{t.role}</div>
+                  </div>
                 </figcaption>
               </figure>
             ))}
@@ -331,24 +443,7 @@ export default async function HomePage() {
               No spam, no growth-hack drip. Just the occasional new case study
               or stack write-up.
             </p>
-            <form
-              className="mt-8 flex flex-col gap-3 sm:flex-row"
-              action="#contact"
-            >
-              <label className="sr-only" htmlFor="newsletter-email">
-                Email
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                required
-                placeholder="you@company.com"
-                className="field-input flex-1"
-              />
-              <button type="submit" className="btn-glass">
-                Subscribe
-              </button>
-            </form>
+            <NewsletterForm />
             <p className="mt-3 text-xs text-on-secondary/60">
               Or just{" "}
               <a href="#contact" className="underline hover:text-[#bfefff]">

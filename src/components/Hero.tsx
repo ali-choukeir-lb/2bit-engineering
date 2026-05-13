@@ -9,7 +9,7 @@ export default function Hero() {
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[640px] w-[640px] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(88,192,234,0.25), transparent 60%)" }}
+        style={{ background: "radial-gradient(circle, rgba(14,143,207,0.28), transparent 60%)" }}
       />
       <div
         aria-hidden

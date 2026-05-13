@@ -45,7 +45,9 @@ All of these were confirmed with the owner — do not swap without asking.
 ├── .gitignore                  # proper Next.js/Prisma ignores
 ├── docker-compose.yaml         # local Postgres 16 (twobit-pg)
 ├── HANDOFF.md                  # this file
-├── README.md                   # full setup notes; deploy notes still pending
+├── README.md                   # setup + deploy notes
+├── public/
+│   └── testimonial/            # maysaa.png, elearn.png, lingora.png — testimonial card logos
 ├── next.config.ts              # remotePatterns: https (for news + portfolio images)
 ├── package.json                # deps listed in §5
 ├── tsconfig.json               # strict, @/* → ./src/*
@@ -68,9 +70,18 @@ All of these were confirmed with the owner — do not swap without asking.
 │   └── seed.ts                 # admin + services + tiers + portfolio + site settings
 └── src/
     ├── app/
-    │   ├── layout.tsx          # Nav + main + Footer
+    │   ├── layout.tsx          # Nav + main + Footer; full OG/Twitter metadata, metadataBase
     │   ├── globals.css         # tailwind + CSS vars + component classes
-    │   ├── page.tsx            # Home — single scrolling marketing page
+    │   ├── page.tsx            # Home — single scrolling marketing page (real testimonials with logos + star ratings, "How We Work" section)
+    │   ├── not-found.tsx       # custom 404 page
+    │   ├── error.tsx           # runtime error boundary (branded; logs to console, never leaks details)
+    │   ├── sitemap.ts          # dynamic sitemap — reads published portfolio slugs from DB
+    │   ├── robots.ts           # robots.txt — blocks /admin/, /dashboard/, /api/
+    │   ├── icon.tsx            # 32×32 favicon (edge runtime, "2B" glyph on dark-blue bg)
+    │   ├── apple-icon.tsx      # 180×180 Apple touch icon (same design, larger)
+    │   ├── opengraph-image.tsx # 1200×630 OG share image (edge runtime)
+    │   ├── about/page.tsx      # About page — studio origin, founders, values, CTA
+    │   ├── privacy/page.tsx    # Privacy policy
     │   ├── login/page.tsx      # signIn UI (+ ?verified=1, ?reset=1 banners)
     │   ├── signup/page.tsx     # signup UI
     │   ├── verify/page.tsx     # email verification code entry
@@ -339,19 +350,22 @@ The matching seed script (`prisma/seed.ts`) is already written — it seeds the 
 
 ```
 DATABASE_URL=postgresql://user:pass@localhost:5432/twobit
-AUTH_SECRET=                 # openssl rand -base64 32
-AUTH_URL=http://localhost:3000
+AUTH_SECRET=                       # openssl rand -base64 32
+AUTH_URL=http://localhost:3000     # ⚠ change to https://2bitengineering.com before deploying
+NEXT_PUBLIC_SITE_URL=https://2bitengineering.com  # ⚠ add this before deploying (sitemap + OG tags)
 NEWSAPI_KEY=
-GMAIL_USER=                  # Gmail sender address
-GMAIL_APP_PASSWORD=          # Google App Password (16 chars); both vars required to send real email
-EMAIL_FROM=                  # optional "Display Name <address>" override for From header
-ADMIN_NOTIFY_EMAIL=          # who gets new-lead notifications; falls back to GMAIL_USER
+GMAIL_USER=                        # Gmail sender address
+GMAIL_APP_PASSWORD=                # Google App Password (16 chars); both vars required to send real email
+EMAIL_FROM=                        # optional "Display Name <address>" override for From header
+ADMIN_NOTIFY_EMAIL=                # who gets new-lead notifications; falls back to GMAIL_USER
 SEED_ADMIN_EMAIL=admin@twobit.local
 SEED_ADMIN_PASSWORD=changeme
 SEED_ADMIN_NAME=Site Admin
 ```
 
 Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the server now.
+
+> **Pre-deploy must-do:** `AUTH_URL` currently reads `http://localhost:3000` in `.env`. Sessions bind to that origin — they will break in production unless you update it to the real domain. `NEXT_PUBLIC_SITE_URL` is not yet present in `.env` at all; without it the sitemap and OG image tags silently fall back to the hardcoded domain constant, which works but is brittle. Both must be set before the VPS deploy.
 
 ---
 
@@ -477,13 +491,13 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 10b | Role-based login redirect (admin → `/admin`) | `src/components/LoginForm.tsx` | ✅ done |
 | 10c | Admin pricing-tier CRUD + DB-driven `/#pricing` section | `Tier` migration, `src/app/admin/pricing/page.tsx`, `src/components/admin/TierEditor.tsx`, `src/app/api/tiers/*`, `tierSchema`, seed update, `src/app/page.tsx` reads from DB | ✅ done |
 | 10d | Footer rebuild (contact info + founders + social icons) | `src/components/Footer.tsx` | ✅ done |
-| 11 | README with setup + deploy notes | rewrite `README.md` | ✅ setup done, deploy pending |
-| 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending |
+| 11 | README with setup + deploy notes | rewrite `README.md` | ✅ done |
+| 12 | VPS deploy (PM2/systemd + Nginx + TLS) | host config | pending — next priority |
 | 13 | Home-page blueprint rebuild (scrolling sections: Services / About / Portfolio / Pricing / FAQ / Testimonials / News / Newsletter / Contact) — final visual polish lives here | `src/app/page.tsx`, `src/components/sections/Faq.tsx` | ✅ done |
 | 14 | Image upload for portfolio (Cloudinary/S3 or `/public/uploads`) — current admin only accepts pasted URLs | new `/api/upload` route + file picker | pending |
 | 15 | Email notification on new lead | `src/lib/email.ts` + `src/app/api/contact/route.ts` | ✅ done |
 | 16 | Newsletter subscribe — UI block is built and styled inside `/#newsletter`; the form currently posts to `#contact` because the backend isn't wired yet. Needs `Subscriber` table or third-party. | new model + `/api/subscribe` route + bind the existing form | pending |
-| 17 | Real social handles + business contact info in footer (currently placeholders; `contact.email = "2-bit-engineering.com"` is missing the local part so `mailto:` is malformed) | edit `contact` and `socials` arrays in `src/components/Footer.tsx` | pending — owner input |
+| 17 | Real social handles + business contact info in footer | updated via `/admin/settings` | ✅ done — owner filled these in |
 | 18 | Marketplace placeholder — public Coming-soon page + admin redirect + admin stub + sidebar/overview entries | `src/app/marketplace/page.tsx`, `src/app/admin/marketplace/page.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/components/Nav.tsx` (+ `MobileMenu.tsx`) | ✅ done |
 | 19 | Email verification on signup — code-based flow: Gmail SMTP via nodemailer + `VerificationToken` model + 6-digit code (15-min TTL) + `/verify` form rendering 6 separate digit boxes (auto-advance, paste-fill, auto-submit) + login block + resend + `/api/auth/email-status` probe to distinguish wrong-password vs unverified | `prisma/schema.prisma`, `prisma/migrations/20260429225758_add_email_verification`, `prisma/migrations/20260429230606_verification_use_code`, `src/lib/email.ts`, `src/lib/validators.ts`, `src/lib/auth.ts`, `src/app/api/signup/route.ts`, `src/app/api/verify/route.ts`, `src/app/api/verify/resend/route.ts`, `src/app/api/auth/email-status/route.ts`, `src/app/verify/page.tsx`, `src/components/VerifyForm.tsx`, `src/components/LoginForm.tsx`, `src/components/SignupForm.tsx`, `prisma/seed.ts`, `.env.example` | ✅ done |
 | 20 | **Password reset** — "Forgot password?" link on `/login`, request route mints a token + emails a 6-digit code, reset page accepts code + new password. Reuses #19's token table + sender. | `src/app/forgot/page.tsx`, `ForgotPasswordForm.tsx`, `src/app/api/password/forgot/route.ts`, `src/app/reset/page.tsx`, `ResetPasswordForm.tsx`, `src/app/api/password/reset/route.ts`, `LoginForm.tsx` | ✅ done |
@@ -491,9 +505,13 @@ Copy to `.env` locally (don't commit). The NewsAPI key goes **only** on the serv
 | 21 | **VPS deploy** — Node 20+, Postgres, `npm ci && npm run build`, PM2 config, Nginx reverse proxy + Let's Encrypt, `prisma migrate deploy` in release script | host config + deploy section in README | pending — needs domain first |
 | 22 | **Marketplace listings** — `Listing` model + admin CRUD editor (drops into the existing `/admin/marketplace` shell) + Live-mode flag that flips public `/marketplace` from Coming-soon to a real listings grid. Carts/checkout/payments are explicitly deferred. | schema migration, `validators.ts` (`listingSchema`), `src/app/api/marketplace/route.ts` + `[id]/route.ts`, `src/components/admin/MarketplaceEditor.tsx`, rewrite `src/app/admin/marketplace/page.tsx`, rewrite `src/app/marketplace/page.tsx` for Live mode | pending |
 | 23 | **Verified-domain email sender** — owner-supplied. Free Gmail SMTP works for dev but lands in recipients' spam folders. Switch `src/lib/email.ts` to Resend / SES with a domain you own (SPF + DKIM + DMARC). | swap implementation in `src/lib/email.ts`, replace `GMAIL_*` env vars with `RESEND_API_KEY`, update `.env.example` + README | pending — owner input (domain purchase + DNS) |
-| 24 | **Fill in social links** — go to `/admin/settings` and paste real LinkedIn + Instagram URLs. Currently blank (icons hidden). | admin UI already exists | pending — owner input |
+| 24 | **Fill in social links** | admin UI already exists | ✅ done — owner filled in LinkedIn + Instagram |
 | 25 | **Portfolio image upload** — admin currently only accepts pasted URLs. | `/api/upload` route + file picker in `PortfolioEditor.tsx` | pending |
 | 26 | **Newsletter subscribe backend** — UI block is built; form currently posts to `#contact`. | `Subscriber` model + `/api/subscribe` route + wire the existing newsletter form | pending |
+| 27 | **SEO + meta** — favicon, apple icon, OG image, sitemap, robots, 404, error page | `src/app/icon.tsx`, `apple-icon.tsx`, `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `error.tsx` | ✅ done |
+| 28 | **About page + Privacy policy** | `src/app/about/page.tsx`, `src/app/privacy/page.tsx`; About in nav + footer | ✅ done |
+| 29 | **Real testimonials + "How We Work"** — replaced placeholder quotes with project-tied reviews (Maysaa, E-Learn, Lingora), added star ratings + logos; added How We Work 4-step section | `src/app/page.tsx`, `public/testimonial/` | ✅ done |
+| 30 | **Pre-deploy env vars** — `AUTH_URL` must change from `http://localhost:3000` to production domain; `NEXT_PUBLIC_SITE_URL` must be added | `.env` on VPS | **pending — must-do before hosting** |
 
 ---
 
@@ -617,6 +635,26 @@ Reuses `VerificationToken` with a `reset:{email}` identifier prefix so reset tok
 6. ✅ `src/app/reset/page.tsx` + `ResetPasswordForm.tsx` — 6-digit OTP boxes (same auto-advance/paste/backspace pattern as `VerifyForm`) + new password + confirm + resend button (calls `/api/password/forgot` again).
 7. ✅ `src/components/LoginForm.tsx` — "Forgot password?" link inline next to the Password label; `?reset=1` shows a green "Password updated. Sign in with your new password." banner.
 
+### SEO, meta + content polish ✅ DONE (2026-05-13)
+
+All items needed before hosting, beyond VPS deploy itself.
+
+1. ✅ **`src/app/layout.tsx`** — expanded global metadata: `metadataBase` set to `NEXT_PUBLIC_SITE_URL`, `title.template`, full `openGraph` object (type, siteName, description, locale), and `twitter` card fields.
+2. ✅ **`src/app/sitemap.ts`** — `MetadataRoute.Sitemap` returning static routes + dynamic `/portfolio/[slug]` routes read from `prisma.portfolio.findMany({ where: { published: true } })`.
+3. ✅ **`src/app/robots.ts`** — `MetadataRoute.Robots` allowing `/` and disallowing `/admin/`, `/dashboard/`, `/api/`.
+4. ✅ **`src/app/icon.tsx`** — 32×32 favicon at edge runtime: dark-blue gradient background, "2B" in primary blue.
+5. ✅ **`src/app/apple-icon.tsx`** — 180×180 Apple touch icon (same design).
+6. ✅ **`src/app/opengraph-image.tsx`** — 1200×630 OG share card: brand gradient, "2-bit Engineering" eyebrow, headline, stack tagline, domain.
+7. ✅ **`src/app/not-found.tsx`** — custom 404 page matching the site design; "Back to home" + "Contact us" buttons.
+8. ✅ **`src/app/error.tsx`** — `"use client"` error boundary: logs to console (no error details leaked to the page), "Try again" (`reset()`) + "Back to home".
+9. ✅ **`src/app/about/page.tsx`** — About page: origin story (university project → real studio), both founders described (Ali Shoukeir + Mohamad Hraibi, full-stack), values section (4 cards), CTA.
+10. ✅ **`src/app/privacy/page.tsx`** — Privacy policy: data collected (email, contact form, accounts), storage (bcrypt, PostgreSQL), user rights, cookies (session-only, no tracking), contact email.
+11. ✅ **`src/components/Nav.tsx` + `NavLinks.tsx`** — "About" link added between Marketplace and FAQ in both desktop nav and mobile burger dropdown.
+12. ✅ **`src/components/Footer.tsx`** — bottom bar now includes "About" and "Privacy Policy" links alongside the copyright line.
+13. ✅ **`src/app/page.tsx` — real testimonials** — replaced placeholder quotes with real ones tied to actual portfolio projects (Maysaa wellness coach, E-Learn team, Lingora language platform). Logos added via `next/image` in the card figcaption (`/public/testimonial/*.png`). `StarRating` component added with SVG half-star support via `clipPath: "inset(0 50% 0 0)"`. Ratings: 4 / 4.5 / 4.
+14. ✅ **`src/app/page.tsx` — "How We Work" section** — 4-step process section with glass cards, glowing numbered badges, connector line, and group-hover interactivity.
+15. ✅ **`public/testimonial/`** — `maysaa.png`, `elearn.png`, `lingora.png` client logos placed here.
+
 ### Step 12a — Admin settings panel ✅ DONE (2026-05-03)
 
 1. ✅ **`SiteSetting` model** — `prisma/schema.prisma`; migration `20260503000000_add_site_setting`. Keys in use: `contact.email`, `contact.phone`, `contact.location`, `social.linkedin`, `social.instagram`. `prisma/seed.ts` upserts defaults.
@@ -727,4 +765,6 @@ npm run db:seed
 npm run dev
 ```
 
-Sign in at `/login` with `admin@twobit.local` / `changeme` to reach `/admin`. Then pick up at **Step 7** (deploy notes) or **Step 8** (home-page blueprint) in §10.
+Sign in at `/login` with the `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` values from `.env` (current defaults: `admin@2BITENGINEERING.com` / `2bitadministrator`). Change the password immediately via `/admin/settings`.
+
+The site is code-complete and ready for hosting. Next step is **VPS deploy** (§10 Step 7 / item #12 in §9). Remember to set `AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the production domain in `.env` on the server before starting the app (see §7 and item #30 in §9).

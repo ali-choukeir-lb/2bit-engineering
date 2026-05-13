@@ -31,6 +31,16 @@ export const serviceSchema = z.object({
   published: z.boolean().default(true),
 });
 
+const imageUrlField = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v.startsWith("/") || z.string().url().safeParse(v).success, {
+    message: "Must be a URL or a path starting with /",
+  })
+  .optional()
+  .nullable();
+
 export const portfolioSchema = z.object({
   slug: z
     .string()
@@ -41,7 +51,17 @@ export const portfolioSchema = z.object({
   title: z.string().trim().min(1).max(160),
   summary: z.string().trim().min(1).max(400),
   description: z.string().trim().min(1).max(8000),
-  imageUrl: z.string().trim().url().max(500).optional().nullable(),
+  process: z.string().trim().max(8000).optional().nullable(),
+  imageUrl: imageUrlField,
+  gallery: z
+    .array(
+      z.string().trim().max(500).refine(
+        (v) => v.startsWith("/") || z.string().url().safeParse(v).success,
+        { message: "Must be a URL or a path starting with /" },
+      ),
+    )
+    .max(20)
+    .default([]),
   tech: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   url: z.string().trim().url().max(500).optional().nullable(),
   order: z.number().int().min(0).max(9999).default(0),
@@ -100,6 +120,15 @@ export const resetPasswordSchema = z.object({
 
 export const verifyResendSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
+});
+
+export const subscribeSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const broadcastSchema = z.object({
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(1).max(20000),
 });
 
 export const verifyCodeSchema = z.object({

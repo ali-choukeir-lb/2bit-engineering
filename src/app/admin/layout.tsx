@@ -29,6 +29,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/marketplace" className="nav-link rounded-md px-2 py-1.5">
             Marketplace
           </Link>
+          <Link href="/admin/subscribers" className="nav-link rounded-md px-2 py-1.5">
+            Subscribers
+          </Link>
           <Link href="/admin/settings" className="nav-link rounded-md px-2 py-1.5">
             Settings
           </Link>

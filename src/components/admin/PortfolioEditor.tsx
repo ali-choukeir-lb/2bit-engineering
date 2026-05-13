@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 export type PortfolioRow = {
@@ -9,7 +9,9 @@ export type PortfolioRow = {
   title: string;
   summary: string;
   description: string;
+  process: string | null;
   imageUrl: string | null;
+  gallery: string[];
   tech: string[];
   url: string | null;
   order: number;
@@ -21,7 +23,9 @@ type FormState = {
   title: string;
   summary: string;
   description: string;
+  process: string;
   imageUrl: string;
+  gallery: string[];
   tech: string;
   url: string;
   order: string;
@@ -33,7 +37,9 @@ const EMPTY: FormState = {
   title: "",
   summary: "",
   description: "",
+  process: "",
   imageUrl: "",
+  gallery: [],
   tech: "",
   url: "",
   order: "0",
@@ -46,7 +52,9 @@ function rowToForm(p: PortfolioRow): FormState {
     title: p.title,
     summary: p.summary,
     description: p.description,
+    process: p.process ?? "",
     imageUrl: p.imageUrl ?? "",
+    gallery: p.gallery,
     tech: p.tech.join(", "),
     url: p.url ?? "",
     order: String(p.order),
@@ -60,7 +68,9 @@ function formToPayload(f: FormState) {
     title: f.title.trim(),
     summary: f.summary.trim(),
     description: f.description.trim(),
+    process: f.process.trim() || null,
     imageUrl: f.imageUrl.trim() || null,
+    gallery: f.gallery,
     tech: f.tech
       .split(",")
       .map((x) => x.trim())
@@ -69,6 +79,18 @@ function formToPayload(f: FormState) {
     order: Number(f.order) || 0,
     published: f.published,
   };
+}
+
+async function uploadFile(file: File): Promise<string> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch("/api/upload", { method: "POST", body: fd });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error((data as { error?: string }).error ?? "Upload failed");
+  }
+  const data = await res.json() as { url: string };
+  return data.url;
 }
 
 export default function PortfolioEditor({ initialItems }: { initialItems: PortfolioRow[] }) {
@@ -247,13 +269,6 @@ function EditorForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Image URL" hint="optional" full>
-          <input
-            value={form.imageUrl}
-            onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            className={inputClass}
-          />
-        </Field>
         <Field label="Project URL" hint="optional">
           <input
             value={form.url}
@@ -284,12 +299,36 @@ function EditorForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Description" hint="full case study text" full>
+        <Field label="Description" hint="project overview" full>
           <textarea
-            rows={6}
+            rows={5}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className={inputClass}
+          />
+        </Field>
+        <Field label="Process" hint="how it was built" full>
+          <textarea
+            rows={5}
+            value={form.process}
+            onChange={(e) => setForm({ ...form, process: e.target.value })}
+            className={inputClass}
+          />
+        </Field>
+
+        {/* Hero image upload */}
+        <Field label="Hero Image" full>
+          <ImageUploader
+            value={form.imageUrl}
+            onChange={(url) => setForm({ ...form, imageUrl: url })}
+          />
+        </Field>
+
+        {/* Gallery upload */}
+        <Field label="Screenshots" hint="multiple photos for the gallery" full>
+          <GalleryUploader
+            value={form.gallery}
+            onChange={(urls) => setForm({ ...form, gallery: urls })}
           />
         </Field>
       </div>
@@ -322,6 +361,169 @@ function EditorForm({
           Cancel
         </button>
       </div>
+    </div>
+  );
+}
+
+function ImageUploader({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const url = await uploadFile(files[0]);
+      onChange(url);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
+      {value ? (
+        <div className="relative overflow-hidden rounded-xl border border-[var(--glass-border)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={value} alt="Hero" className="max-h-48 w-full object-cover" />
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-xs text-white hover:bg-red-600/80"
+            title="Remove"
+          >
+            ✕
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--glass-border)] text-sm text-on-secondary/60 hover:border-[var(--glow-blue)] hover:text-on-secondary/90 disabled:opacity-50"
+        >
+          {uploading ? "Uploading…" : (
+            <>
+              <span className="text-2xl">📷</span>
+              Click to choose a photo
+            </>
+          )}
+        </button>
+      )}
+
+      {!value && value !== "" && (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="text-xs text-on-secondary/50 hover:text-on-secondary/80"
+        >
+          Replace photo
+        </button>
+      )}
+
+      {value && (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="text-xs text-on-secondary/50 hover:text-on-secondary/80"
+        >
+          {uploading ? "Uploading…" : "Replace photo"}
+        </button>
+      )}
+
+      {uploadError && <p className="text-xs text-red-300">{uploadError}</p>}
+    </div>
+  );
+}
+
+function GalleryUploader({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (urls: string[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const uploads = await Promise.all(Array.from(files).map(uploadFile));
+      onChange([...value, ...uploads]);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function remove(index: number) {
+    onChange(value.filter((_, i) => i !== index));
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
+      {value.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {value.map((src, i) => (
+            <div key={src} className="group relative aspect-video overflow-hidden rounded-lg border border-[var(--glass-border)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`Screenshot ${i + 1}`} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                className="absolute right-1 top-1 hidden rounded-full bg-black/60 p-0.5 text-xs text-white group-hover:flex hover:bg-red-600/80"
+                title="Remove"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+        className="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--glass-border)] text-sm text-on-secondary/60 hover:border-[var(--glow-blue)] hover:text-on-secondary/90 disabled:opacity-50"
+      >
+        {uploading ? "Uploading…" : (
+          <>
+            <span className="text-xl">🖼️</span>
+            {value.length === 0 ? "Add screenshots" : "Add more"}
+          </>
+        )}
+      </button>
+
+      {uploadError && <p className="text-xs text-red-300">{uploadError}</p>}
     </div>
   );
 }

@@ -9,7 +9,9 @@ const EMAIL_FROM = process.env.EMAIL_FROM ?? GMAIL_USER ?? "";
 const transporter =
   GMAIL_USER && GMAIL_APP_PASSWORD
     ? nodemailer.createTransport({
-        service: "gmail",
+        host: "smtp.gmail.com",
+        port: 587,
+        secure: false,
         auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
       })
     : null;
@@ -121,6 +123,52 @@ export async function sendPasswordResetEmail(to: string, code: string) {
     </div>
   `;
   return send({ to, subject, text, html });
+}
+
+export async function sendBroadcastEmail(
+  recipients: string[],
+  subject: string,
+  body: string,
+): Promise<SendResult> {
+  if (!transporter) {
+    console.warn(`[email] GMAIL not configured — would broadcast to ${recipients.length} subscribers.`);
+    console.warn(`[email] Subject: ${subject}\nBody:\n${body}`);
+    return { ok: true };
+  }
+
+  const htmlBody = body.replace(/\n/g, "<br>");
+
+  try {
+    // Send in batches of 50 BCC to avoid hitting Gmail limits
+    const batchSize = 50;
+    for (let i = 0; i < recipients.length; i += batchSize) {
+      const batch = recipients.slice(i, i + batchSize);
+      await transporter.sendMail({
+        from: EMAIL_FROM || GMAIL_USER!,
+        to: EMAIL_FROM || GMAIL_USER!,
+        bcc: batch.join(","),
+        subject,
+        text: body,
+        html: `
+          <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#0f172a;">
+            ${htmlBody}
+            <hr style="margin:32px 0;border:none;border-top:1px solid #e2e8f0;" />
+            <p style="font-size:12px;color:#94a3b8;">
+              You're receiving this because you subscribed to 2-bit Engineering updates.<br/>
+              Reply to this email to unsubscribe.
+            </p>
+          </div>`,
+        headers: {
+          "Auto-Submitted": "auto-generated",
+          "X-Auto-Response-Suppress": "All",
+        },
+      });
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error("[email] Broadcast send failed:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "send failed" };
+  }
 }
 
 export async function sendLeadNotificationEmail(lead: {

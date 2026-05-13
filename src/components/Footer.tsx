@@ -123,8 +123,12 @@ export default async function Footer() {
           </ul>
         </div>
 
-        <div className="mt-12 border-t border-[var(--glass-border)]/60 pt-6 text-center text-xs text-on-secondary/65">
-          &copy; {year} 2-bit Engineering. All rights reserved.
+        <div className="mt-12 border-t border-[var(--glass-border)]/60 pt-6 flex flex-col items-center gap-3 text-xs text-on-secondary/65 sm:flex-row sm:justify-between">
+          <span>&copy; {year} 2-bit Engineering. All rights reserved.</span>
+          <nav className="flex gap-4">
+            <Link href="/about" className="hover:text-on-secondary transition">About</Link>
+            <Link href="/privacy" className="hover:text-on-secondary transition">Privacy Policy</Link>
+          </nav>
         </div>
       </div>
     </footer>

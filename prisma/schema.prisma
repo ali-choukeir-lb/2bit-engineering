@@ -91,13 +91,23 @@ model SiteSetting {
   updatedAt DateTime @updatedAt
 }
 
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model Portfolio {
   id          String   @id @default(cuid())
   slug        String   @unique
   title       String
   summary     String
   description String
+  process     String?
   imageUrl    String?
+  gallery     String[]
   tech        String[]
   url         String?
   order       Int      @default(0)

@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --primary-color: #58c0ea;
+  --primary-color: #0e8fcf;
   --secondary-color: #102c47;
   --text-dark: #143047;
   --on-primary: #ffffff;
   --on-secondary: #e9f6ff;
   --page-bg: #0a1a2c;
-  --glow-blue: rgba(88, 192, 234, 0.75);
+  --glow-blue: rgba(14, 143, 207, 0.75);
   --glass-blue: linear-gradient(135deg, rgba(16, 44, 71, 0.88), rgba(16, 44, 71, 0.64));
   --glass-blue-hover: linear-gradient(135deg, rgba(21, 58, 90, 0.9), rgba(16, 44, 71, 0.72));
   --glass-border: rgba(159, 231, 255, 0.42);
@@ -26,7 +26,7 @@ html {
   html,
   body {
     background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(88, 192, 234, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14, 143, 207, 0.10) 0%, transparent 60%),
       radial-gradient(ellipse at top, #143a5f 0%, #0a1a2c 55%, #060f1a 100%);
     background-attachment: fixed;
     color: var(--on-secondary);
@@ -45,6 +45,8 @@ html {
     letter-spacing: -0.015em;
   }
 }
+
+
 
 @layer utilities {
   .reveal {
@@ -71,7 +73,7 @@ html {
   .btn-glass:hover {
     background: var(--glass-blue-hover);
     color: var(--on-primary);
-    text-shadow: 0 0 6px rgba(88, 192, 234, 0.9), 0 0 14px rgba(88, 192, 234, 0.55);
+    text-shadow: 0 0 6px rgba(14, 143, 207, 0.9), 0 0 14px rgba(14, 143, 207, 0.55);
     transform: translateY(-1px);
   }
 
@@ -84,7 +86,7 @@ html {
   }
 
   .btn-ghost:hover {
-    background: rgba(88, 192, 234, 0.08);
+    background: rgba(14, 143, 207, 0.08);
     border-color: rgba(159, 231, 255, 0.75);
     color: #ffffff;
     transform: translateY(-1px);
@@ -118,7 +120,7 @@ html {
   .glass-card:hover {
     background: var(--card-bg-hover);
     border-color: rgba(159, 231, 255, 0.7);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(88, 192, 234, 0.15);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(14, 143, 207, 0.15);
   }
 
   .nav-link {
@@ -137,22 +139,22 @@ html {
   .eyebrow {
     @apply mb-3 inline-block text-xs font-bold uppercase tracking-[0.28em];
     color: var(--primary-color);
-    text-shadow: 0 0 14px rgba(88, 192, 234, 0.4);
+    text-shadow: 0 0 14px rgba(14, 143, 207, 0.5);
   }
 
   /* Big gradient heading — used for hero + section titles to make typography stand out. */
   .h-display {
-    background: linear-gradient(90deg, #ffffff 0%, #cdeeff 45%, #58c0ea 100%);
+    background: linear-gradient(90deg, #ffffff 0%, #cdeeff 45%, #0e8fcf 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 28px rgba(88, 192, 234, 0.20);
+    text-shadow: 0 0 28px rgba(14, 143, 207, 0.28);
   }
 
   .h-glow {
     text-shadow:
-      0 0 12px rgba(88, 192, 234, 0.5),
-      0 0 28px rgba(88, 192, 234, 0.25);
+      0 0 12px rgba(14, 143, 207, 0.65),
+      0 0 28px rgba(14, 143, 207, 0.35);
   }
 
   /* Decorative grid backdrop used behind hero / section dividers. */
@@ -177,6 +179,6 @@ html {
     outline: none;
     border-color: rgba(159, 231, 255, 0.85);
     background: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 0 0 3px rgba(88, 192, 234, 0.18);
+    box-shadow: 0 0 0 3px rgba(14, 143, 207, 0.22);
   }
 }
