@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
 import NewsStrip from "@/components/NewsStrip";
 import ServiceCard from "@/components/ServiceCard";
-import PortfolioCard from "@/components/PortfolioCard";
+import PortfolioLogoGrid from "@/components/PortfolioLogoGrid";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/sections/Faq";
 import NewsletterForm from "@/components/NewsletterForm";
@@ -128,7 +128,7 @@ export default async function HomePage() {
     prisma.portfolio.findMany({
       where: { published: true },
       orderBy: [{ order: "asc" }, { updatedAt: "desc" }],
-      take: 6,
+      take: 4,
     }),
     prisma.tier.findMany({
       where: { published: true },
@@ -279,11 +279,7 @@ export default async function HomePage() {
           {portfolio.length === 0 ? (
             <p className="text-on-secondary/70">No projects published yet.</p>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {portfolio.map((p) => (
-                <PortfolioCard key={p.id} item={p} />
-              ))}
-            </div>
+            <PortfolioLogoGrid items={portfolio} />
           )}
         </div>
       </section>
