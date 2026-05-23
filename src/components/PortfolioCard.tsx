@@ -14,7 +14,7 @@ export default function PortfolioCard({ item }: { item: Portfolio }) {
             src={item.imageUrl}
             alt={item.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-on-secondary/50">

@@ -68,7 +68,7 @@ const testimonials = [
   {
     quote:
       "I finally have an online presence that reflects what I do. The platform is clean, easy to navigate, and my clients always comment on how professional it looks.",
-    name: "Maysaa",
+    name: "Hussein",
     role: "Wellness coach",
     rating: 4,
     image: "/testimonial/maysaa.png",
