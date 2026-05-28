@@ -92,7 +92,7 @@ export default function LogoLink() {
       </svg>
 
       <span className="text-2xl font-bold font-display">
-        2<span className="h-display"> BIT</span>
+        2<span className="h-display">-BIT</span>
       </span>
     </Link>
   )

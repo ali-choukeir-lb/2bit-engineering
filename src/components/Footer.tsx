@@ -45,7 +45,7 @@ export default async function Footer() {
               href="/"
               className="font-display text-2xl font-bold tracking-tight text-on-secondary glow-text"
             >
-              2-bit Engineering
+              2-Bit Engineering
             </Link>
             <p className="mt-3 text-sm text-on-secondary/75">
               Web solutions built from the bits up. Marketing sites, dashboards,
