@@ -25,7 +25,7 @@ export default function Hero() {
           from the BITS up.
         </h1>
         <p className="mt-4 max-w-2xl text-base text-on-secondary/85 md:text-lg">
-          2-bit Engineering ships production-ready web, API, and design work for
+          2 Bit Engineering ships production-ready web, API, and design work for
           businesses that need to move fast without skipping the fundamentals.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
