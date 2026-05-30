@@ -1,10 +1,10 @@
 import Link from "next/link";
-import ParticleMesh from "@/components/ui/ParticleMesh";
+import CircuitBoard from "@/components/ui/CircuitBoard";
 
 export default function Hero() {
   return (
     <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-10 text-center">
-      <ParticleMesh />
+      <CircuitBoard />
       <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
       <div
         aria-hidden
@@ -18,7 +18,7 @@ export default function Hero() {
       />
 
 <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
-        <span className="eyebrow">Web · Backend · Design</span>
+        <span className="eyebrow" style={{ color: "#e0f5ff", textShadow: "0 1px 8px rgba(6,13,26,0.9), 0 0 20px rgba(6,13,26,0.7)" }}>Web · Backend · Design</span>
         <h1 className="h-display text-5xl font-bold leading-[1.08] md:text-6xl lg:text-7xl">
           Building solutions
           <br />
