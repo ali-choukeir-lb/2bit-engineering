@@ -48,6 +48,17 @@ html {
 
 
 
+@property --trace-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes trace-spin {
+  from { --trace-angle: 0deg; }
+  to   { --trace-angle: 360deg; }
+}
+
 @layer utilities {
   .reveal {
     opacity: 0;
@@ -165,6 +176,42 @@ html {
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 75%);
+  }
+
+  /* PCB trace border — spinning conic-gradient beam visible only at the card edge. */
+  .card-trace {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .card-trace::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--trace-angle),
+      transparent 0%,
+      transparent 70%,
+      rgba(14, 143, 207, 0.45) 79%,
+      rgba(159, 231, 255, 0.95) 87%,
+      rgba(14, 143, 207, 0.7) 93%,
+      transparent 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: trace-spin 2.5s linear infinite paused;
+    pointer-events: none;
+  }
+
+  .card-trace:hover::before {
+    opacity: 1;
+    animation-play-state: running;
   }
 
   /* Form inputs reused across hero/contact/newsletter. */

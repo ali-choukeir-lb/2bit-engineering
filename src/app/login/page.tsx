@@ -39,7 +39,7 @@ export default function LoginPage() {
             <line x1="26" y1="17" x2="26" y2="21" stroke="rgba(96,165,250,0.5)" strokeWidth="1" />
           </svg>
           <span className="eyebrow">2-bit Engineering</span>
-          <h1 className="h-display text-3xl font-bold text-on-secondary">Welcome back</h1>
+          <h1 className="h-display text-3xl font-bold text-on-secondary">Welcome</h1>
           <p className="text-sm text-on-secondary/60">Sign in to your account to continue</p>
         </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ShieldCheck, Layers, MessageSquare, TrendingUp, Palette, Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
 import ServiceCard from "@/components/ServiceCard";
@@ -10,26 +11,32 @@ import RevealInit from "@/components/ui/RevealInit";
 
 const features = [
   {
+    icon: ShieldCheck,
     title: "Production-ready code",
     body: "Type-safe end-to-end, tested where it matters, deployed under PM2 + Nginx with TLS — not a prototype dressed up as a product.",
   },
   {
+    icon: Layers,
     title: "Modern stack, no lock-in",
     body: "Next.js, TypeScript, Postgres, Prisma. Open source, portable, and fully owned by you when we hand it over.",
   },
   {
+    icon: MessageSquare,
     title: "Direct communication",
     body: "You talk to the people writing the code. No account managers, no relayed requirements, no telephone game.",
   },
   {
+    icon: TrendingUp,
     title: "Designed for scale",
     body: "Auth, role-based admin, validated APIs, indexed schema. The site grows with the business instead of being rebuilt every two years.",
   },
   {
+    icon: Palette,
     title: "Glass-clear visual identity",
     body: "We treat the brand as a system — typography, palette, and motion that translate from marketing site to internal admin without friction.",
   },
   {
+    icon: Target,
     title: "Honest scope",
     body: "We push back when a feature would slow you down. The shortest path to revenue is usually the boring one.",
   },
@@ -155,8 +162,21 @@ export default async function HomePage() {
             {features.map((f) => (
               <article
                 key={f.title}
-                className="glass-card flex flex-col gap-3 rounded-2xl p-6"
+                className="card-trace glass-card group flex flex-col gap-4 rounded-2xl p-6"
               >
+                <div
+                  className="flex size-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(14,143,207,0.6)]"
+                  style={{
+                    background: "rgba(14,143,207,0.12)",
+                    border: "1px solid rgba(14,143,207,0.3)",
+                  }}
+                >
+                  <f.icon
+                    size={20}
+                    style={{ color: "var(--primary-color)" }}
+                    className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(14,143,207,0.9)] group-hover:scale-110"
+                  />
+                </div>
                 <h3 className="text-lg font-bold text-on-secondary">{f.title}</h3>
                 <p className="text-on-secondary/85">{f.body}</p>
               </article>
@@ -190,14 +210,14 @@ export default async function HomePage() {
             />
 
             {[
-              { step: "01", title: "Discovery call", body: "30 minutes, no obligation. We learn what you need, you learn how we work. If we're not a fit, we'll say so." },
-              { step: "02", title: "Scope & proposal", body: "Fixed scope, fixed price. No hourly drift. You approve the plan before a single line of code is written." },
-              { step: "03", title: "Build & review", body: "Regular check-ins as we build. You see real progress — not a big reveal at the end." },
-              { step: "04", title: "Deploy & hand over", body: "We deploy, document, and hand over the repo, database, and server config. You own everything." },
+              { step: "00", title: "Discovery call", body: "30 minutes, no obligation. We learn what you need, you learn how we work. If we're not a fit, we'll say so." },
+              { step: "01", title: "Scope & proposal", body: "Fixed scope, fixed price. No hourly drift. You approve the plan before a single line of code is written." },
+              { step: "10", title: "Build & review", body: "Regular check-ins as we build. You see real progress — not a big reveal at the end." },
+              { step: "11", title: "Deploy & hand over", body: "We deploy, document, and hand over the repo, database, and server config. You own everything." },
             ].map((s) => (
               <article
                 key={s.step}
-                className="glass-card group relative flex flex-col gap-5 rounded-2xl p-6 pt-7 cursor-default"
+                className="card-trace glass-card group relative flex flex-col gap-5 rounded-2xl p-6 pt-7 cursor-default"
                 style={{ borderTop: "2px solid rgba(14,143,207,0.55)" }}
               >
                 {/* glowing step badge */}
@@ -272,7 +292,7 @@ export default async function HomePage() {
             {tiers.map((t) => (
               <article
                 key={t.id}
-                className={`glass-card flex flex-col gap-5 rounded-2xl p-7 ${
+                className={`card-trace glass-card flex flex-col gap-5 rounded-2xl p-7 ${
                   t.featured
                     ? "ring-1 ring-primary/60 lg:scale-[1.02]"
                     : ""
@@ -357,7 +377,7 @@ export default async function HomePage() {
             {testimonials.map((t) => (
               <figure
                 key={t.name}
-                className="glass-card flex h-full flex-col gap-5 rounded-2xl p-6"
+                className="card-trace glass-card flex h-full flex-col gap-5 rounded-2xl p-6"
               >
                 <span aria-hidden className="font-display text-5xl leading-none text-primary/70">
                   &ldquo;
@@ -413,7 +433,7 @@ export default async function HomePage() {
             </ul>
           </header>
 
-          <div className="glass-card rounded-2xl p-6 md:p-8">
+          <div className="card-trace glass-card rounded-2xl p-6 md:p-8">
             <ContactForm />
           </div>
         </div>

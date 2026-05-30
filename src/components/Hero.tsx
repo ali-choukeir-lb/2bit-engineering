@@ -18,7 +18,7 @@ export default function Hero() {
       />
 
 <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
-        <span className="eyebrow" style={{ color: "#e0f5ff", textShadow: "0 1px 8px rgba(6,13,26,0.9), 0 0 20px rgba(6,13,26,0.7)" }}>Web · Backend · Design</span>
+        <span className="eyebrow" style={{ color: "#e0f5ff", textShadow: "0 1px 8px rgba(6,13,26,0.9), 0 0 20px rgba(6,13,26,0.7)" }}>Web · Backend · Cloud</span>
         <h1 className="h-display text-5xl font-bold leading-[1.08] md:text-6xl lg:text-7xl">
           Building solutions
           <br />
