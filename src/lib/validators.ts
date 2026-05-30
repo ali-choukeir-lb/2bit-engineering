@@ -86,7 +86,10 @@ export const tierSchema = z.object({
 });
 
 export const leadUpdateSchema = z.object({
-  status: z.enum(["NEW", "READ", "ARCHIVED"]),
+  status: z.enum(["NEW", "READ", "ARCHIVED"]).optional(),
+  markReplied: z.boolean().optional(),
+}).refine((d) => d.status !== undefined || d.markReplied !== undefined, {
+  message: "Provide status or markReplied",
 });
 
 const optionalUrl = z.union([z.string().trim().url().max(300), z.literal("")]);
@@ -120,15 +123,6 @@ export const resetPasswordSchema = z.object({
 
 export const verifyResendSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
-});
-
-export const subscribeSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-});
-
-export const broadcastSchema = z.object({
-  subject: z.string().trim().min(1).max(200),
-  body: z.string().trim().min(1).max(20000),
 });
 
 export const verifyCodeSchema = z.object({

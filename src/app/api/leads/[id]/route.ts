@@ -36,10 +36,16 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 
   try {
-    const lead = await prisma.lead.update({
-      where: { id },
-      data: parsed.data,
-    });
+    const { markReplied, status } = parsed.data;
+    const data: Parameters<typeof prisma.lead.update>[0]["data"] = {};
+    if (status !== undefined) data.status = status;
+    if (markReplied) {
+      data.repliedAt = new Date();
+      // Only advance to READ — don't downgrade ARCHIVED
+      const current = await prisma.lead.findUnique({ where: { id }, select: { status: true } });
+      if (current?.status === "NEW") data.status = "READ";
+    }
+    const lead = await prisma.lead.update({ where: { id }, data });
     return NextResponse.json({ lead });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {

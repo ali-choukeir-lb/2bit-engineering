@@ -2,6 +2,14 @@ type Entry = { count: number; resetAt: number };
 
 const store = new Map<string, Entry>();
 
+// Prune expired entries every 10 minutes to prevent unbounded growth
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of store) {
+    if (entry.resetAt <= now) store.delete(key);
+  }
+}, 10 * 60 * 1000).unref?.();
+
 export function checkRateLimit(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   const entry = store.get(key);

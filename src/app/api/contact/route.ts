@@ -3,8 +3,16 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { contactSchema } from "@/lib/validators";
 import { sendLeadNotificationEmail } from "@/lib/email";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`contact:${getIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many requests — please wait before submitting again." },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -30,7 +38,10 @@ export async function POST(req: Request) {
     select: { id: true, createdAt: true },
   });
 
-  void sendLeadNotificationEmail({ name, email, message });
+  const notifyResult = await sendLeadNotificationEmail({ name, email, message });
+  if (notifyResult && !notifyResult.ok) {
+    console.error(`[contact] Lead ${lead.id} created but admin notification failed:`, notifyResult.error);
+  }
 
   return NextResponse.json({ lead }, { status: 201 });
 }

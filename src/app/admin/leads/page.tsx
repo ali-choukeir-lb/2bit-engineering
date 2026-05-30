@@ -13,6 +13,7 @@ export default async function AdminLeadsPage() {
     message: l.message,
     status: l.status,
     createdAt: l.createdAt.toISOString(),
+    repliedAt: l.repliedAt?.toISOString() ?? null,
   }));
 
   return (

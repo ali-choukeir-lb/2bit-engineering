@@ -11,6 +11,7 @@ export type LeadRow = {
   message: string;
   status: LeadStatus;
   createdAt: string;
+  repliedAt: string | null;
 };
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
@@ -64,6 +65,27 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
       });
       if (res.ok) {
         setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
+      }
+      setBusyId(null);
+    });
+  }
+
+  function markReplied(lead: LeadRow) {
+    setBusyId(lead.id);
+    startTransition(async () => {
+      const res = await fetch(`/api/leads/${lead.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markReplied: true }),
+      });
+      if (res.ok) {
+        setLeads((prev) =>
+          prev.map((l) =>
+            l.id === lead.id
+              ? { ...l, repliedAt: new Date().toISOString(), status: l.status === "NEW" ? "READ" : l.status }
+              : l,
+          ),
+        );
       }
       setBusyId(null);
     });
@@ -148,6 +170,17 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
             className="rounded-md border border-[var(--glass-border)] px-2 py-1 text-xs hover:bg-white/5 disabled:opacity-50"
           >
             Mark read
+          </button>
+        )}
+        {!lead.repliedAt && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => markReplied(lead)}
+            title="Use this after replying from Gmail"
+            className="rounded-md border border-sky-400/30 px-2 py-1 text-xs text-sky-200 hover:bg-sky-500/10 disabled:opacity-50"
+          >
+            Mark replied
           </button>
         )}
         <button
