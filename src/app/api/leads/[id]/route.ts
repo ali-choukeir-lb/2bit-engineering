@@ -50,10 +50,17 @@ export async function PATCH(req: Request, { params }: Ctx) {
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {
-  const forbidden = await requireAdminJson();
-  if (forbidden) return forbidden;
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
+
+  const lead = await prisma.lead.findUnique({ where: { id }, select: { userId: true } });
+  if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const isAdmin = session.user.role === "ADMIN";
+  const isOwner = lead.userId === session.user.id;
+  if (!isAdmin && !isOwner) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     await prisma.lead.delete({ where: { id } });

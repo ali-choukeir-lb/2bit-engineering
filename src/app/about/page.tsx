@@ -24,18 +24,39 @@ const values = [
   {
     title: "Honest scope",
     body: "We push back when a feature would slow you down. The shortest path to what you need is almost always the right one.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2a8 8 0 1 0 0 16A8 8 0 0 0 10 2Zm0 4v5m0 2.5v.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
     title: "You own everything",
     body: "The repo, the database, the server config — all handed over at the end. Nothing is locked behind our infrastructure.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="4" y="9" width="12" height="9" rx="2" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M7 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
     title: "Direct communication",
     body: "You talk to the people writing the code. No account managers, no relayed requirements, no telephone game.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6l-3 2V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
   },
   {
     title: "Production, not prototypes",
     body: "Type-safe end-to-end, tested where it matters, deployed with TLS and a real process story. Not a demo dressed up as a product.",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2.5 12.5 8H18l-4.5 3.5 1.5 5.5L10 14l-5 3 1.5-5.5L2 8h5.5L10 2.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
   },
 ];
 
@@ -66,7 +87,13 @@ export default function AboutPage() {
           <div className="grid gap-6 md:grid-cols-2">
             {founders.map((f) => (
               <article key={f.name} className="glass-card rounded-2xl p-8 flex flex-col gap-3">
-                <div className="size-12 rounded-full bg-primary/15 flex items-center justify-center text-primary font-bold text-xl">
+                <div
+                  className="flex size-12 items-center justify-center rounded-full text-lg font-bold text-white"
+                  style={{
+                    background: "linear-gradient(135deg, #0e8fcf 0%, #6366f1 100%)",
+                    boxShadow: "0 0 0 3px rgba(99,102,241,0.25)",
+                  }}
+                >
                   {f.name[0]}
                 </div>
                 <h3 className="text-2xl font-bold text-on-secondary">{f.name}</h3>
@@ -92,6 +119,12 @@ export default function AboutPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             {values.map((v) => (
               <article key={v.title} className="glass-card rounded-2xl p-6 flex flex-col gap-3">
+                <div
+                  className="flex size-10 items-center justify-center rounded-lg text-on-secondary/80"
+                  style={{ background: "rgba(14,143,207,0.12)", border: "1px solid rgba(14,143,207,0.2)" }}
+                >
+                  {v.icon}
+                </div>
                 <h3 className="text-lg font-bold text-on-secondary">{v.title}</h3>
                 <p className="text-on-secondary/80">{v.body}</p>
               </article>
@@ -101,8 +134,18 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative px-5 py-20 md:py-28">
-        <div className="mx-auto max-w-2xl text-center">
+      <section className="relative overflow-hidden px-5 py-20 md:py-28">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(14,143,207,0.28), transparent 60%)" }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 right-0 h-[300px] w-[300px] translate-x-1/3 translate-y-1/3 rounded-full opacity-40 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(99,102,241,0.25), transparent 60%)" }}
+        />
+        <div className="relative z-10 mx-auto max-w-2xl text-center">
           <h2 className="h-display text-4xl font-bold md:text-5xl">
             Want to work together?
           </h2>

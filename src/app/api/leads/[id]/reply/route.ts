@@ -46,9 +46,13 @@ export async function POST(req: Request, { params }: Ctx) {
     return NextResponse.json({ error: result.error }, { status: 500 });
   }
 
-  if (lead.status === "NEW") {
-    await prisma.lead.update({ where: { id }, data: { status: "READ" } });
-  }
+  await prisma.lead.update({
+    where: { id },
+    data: {
+      repliedAt: new Date(),
+      ...(lead.status === "NEW" ? { status: "READ" } : {}),
+    },
+  });
 
   return NextResponse.json({ ok: true });
 }

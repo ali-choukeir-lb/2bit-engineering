@@ -2,12 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
-import NewsStrip from "@/components/NewsStrip";
 import ServiceCard from "@/components/ServiceCard";
 import PortfolioLogoGrid from "@/components/PortfolioLogoGrid";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/sections/Faq";
-import NewsletterForm from "@/components/NewsletterForm";
 import RevealInit from "@/components/ui/RevealInit";
 
 const features = [
@@ -70,7 +68,6 @@ const testimonials = [
       "I finally have an online presence that reflects what I do. The platform is clean, easy to navigate, and my clients always comment on how professional it looks.",
     name: "Hussein",
     role: "Wellness coach",
-    rating: 4,
     image: "/testimonial/maysaa.png",
   },
   {
@@ -78,7 +75,6 @@ const testimonials = [
       "Our students now have one place for all their lectures and course material. The structure is exactly what we needed and the platform has been rock-solid since launch.",
     name: "E-Learn Team",
     role: "Online learning platform",
-    rating: 4.5,
     image: "/testimonial/elearn.png",
   },
   {
@@ -86,38 +82,9 @@ const testimonials = [
       "Lingora went from a concept to a fully working language platform with courses and quizzes across three languages. Fast delivery, clean code, and a smooth handover.",
     name: "Lingora",
     role: "Language learning platform",
-    rating: 4,
     image: "/testimonial/lingora.png",
   },
 ];
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-0.5 text-amber-400" aria-label={`${rating} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((star) => {
-        const full = rating >= star;
-        const half = !full && rating + 0.5 >= star;
-        return (
-          <span key={star} className="relative inline-block size-4">
-            <svg viewBox="0 0 24 24" className="absolute inset-0 size-4" fill="none">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-            {(full || half) && (
-              <svg
-                viewBox="0 0 24 24"
-                className="absolute inset-0 size-4"
-                fill="currentColor"
-                style={half ? { clipPath: "inset(0 50% 0 0)" } : undefined}
-              >
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-              </svg>
-            )}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
 
 export default async function HomePage() {
   const [services, portfolio, tiers] = await Promise.all([
@@ -392,12 +359,9 @@ export default async function HomePage() {
                 key={t.name}
                 className="glass-card flex h-full flex-col gap-5 rounded-2xl p-6"
               >
-                <div className="flex items-center justify-between">
-                  <span aria-hidden className="font-display text-5xl leading-none text-primary/70">
-                    &ldquo;
-                  </span>
-                  <StarRating rating={t.rating} />
-                </div>
+                <span aria-hidden className="font-display text-5xl leading-none text-primary/70">
+                  &ldquo;
+                </span>
 
                 <blockquote className="text-on-secondary/90">{t.quote}</blockquote>
 
@@ -416,37 +380,6 @@ export default async function HomePage() {
                 </figcaption>
               </figure>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* NEWS -------------------------------------------------------------- */}
-      <section id="news" data-reveal className="relative px-5 py-16 md:py-20">
-        <div className="mx-auto max-w-6xl">
-          <NewsStrip />
-        </div>
-      </section>
-
-      {/* NEWSLETTER -------------------------------------------------------- */}
-      <section id="newsletter" data-reveal className="relative px-5 py-20">
-        <div className="mx-auto max-w-3xl">
-          <div className="glass-card rounded-2xl p-8 text-center md:p-12">
-            <span className="eyebrow">Stay in the loop</span>
-            <h2 className="h-display text-3xl font-bold md:text-4xl">
-              One email. When we ship something worth showing.
-            </h2>
-            <p className="mt-3 text-on-secondary/85">
-              No spam, no growth-hack drip. Just the occasional new case study
-              or stack write-up.
-            </p>
-            <NewsletterForm />
-            <p className="mt-3 text-xs text-on-secondary/60">
-              Or just{" "}
-              <a href="#contact" className="underline hover:text-[#bfefff]">
-                send us a message
-              </a>{" "}
-              — we read everything.
-            </p>
           </div>
         </div>
       </section>

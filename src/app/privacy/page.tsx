@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-3xl">
         <span className="eyebrow">Legal</span>
         <h1 className="h-display mt-2 text-4xl font-bold md:text-5xl">Privacy Policy</h1>
-        <p className="mt-4 text-sm text-on-secondary/60">Last updated: May 2025</p>
+        <p className="mt-4 text-sm text-on-secondary/60">Last updated: May 2026</p>
 
         <div className="mt-12 flex flex-col gap-10 text-on-secondary/85 leading-relaxed">
           <div>
@@ -33,11 +33,7 @@ export default function PrivacyPage() {
                 <strong>Contact form</strong> — your name, email address, and message when you
                 reach out through the site.
               </li>
-              <li>
-                <strong>Newsletter subscription</strong> — your email address when you subscribe
-                to updates.
-              </li>
-              <li>
+<li>
                 <strong>Account registration</strong> — your name, email address, and a hashed
                 password if you create an account.
               </li>
@@ -48,8 +44,7 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-on-secondary mb-3">How we use it</h2>
             <ul className="flex flex-col gap-2 list-disc list-inside">
               <li>To respond to your inquiry or project request.</li>
-              <li>To send you the occasional update or case study you subscribed to.</li>
-              <li>To provide access to your account if you registered.</li>
+<li>To provide access to your account if you registered.</li>
             </ul>
             <p className="mt-3">
               We do not sell, rent, or share your personal data with third parties for marketing
@@ -70,7 +65,7 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-on-secondary mb-3">Your rights</h2>
             <p>
               You can request access to, correction of, or deletion of your personal data at any
-              time. To unsubscribe from the newsletter or delete your account, reply to any email
+              time. To delete your account or any data we hold, reply to any email
               we&apos;ve sent you or contact us directly at{" "}
               <a href="mailto:2BitEngineering@gmail.com" className="text-primary underline">
                 2BitEngineering@gmail.com

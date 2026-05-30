@@ -47,6 +47,7 @@ model Lead {
   email     String
   message   String
   status    LeadStatus @default(NEW)
+  repliedAt DateTime?
   createdAt DateTime   @default(now())
   userId    String?
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)

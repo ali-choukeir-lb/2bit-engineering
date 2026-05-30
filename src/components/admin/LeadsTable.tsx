@@ -89,130 +89,176 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
     );
   }
 
+  const expandedDetail = (lead: LeadRow) => (
+    <div className="space-y-4 px-4 py-4 bg-black/10 border-t border-[var(--glass-border)]/40">
+      <p className="whitespace-pre-wrap text-sm text-on-secondary/90">{lead.message}</p>
+      <div className="border-t border-[var(--glass-border)]/40 pt-4 space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-on-secondary/50">
+          Reply to {lead.email}
+        </p>
+        {replySent[lead.id] ? (
+          <div className="flex items-center gap-2 text-sm text-emerald-300">
+            <span>&#10003;</span>
+            <span>Reply sent to {lead.name}.</span>
+            <button
+              type="button"
+              className="ml-2 text-xs text-on-secondary/50 hover:text-on-secondary underline"
+              onClick={() => setReplySent((prev) => ({ ...prev, [lead.id]: false }))}
+            >
+              Send another
+            </button>
+          </div>
+        ) : (
+          <>
+            <textarea
+              rows={4}
+              placeholder="Type your reply…"
+              value={replyDrafts[lead.id] ?? ""}
+              onChange={(e) =>
+                setReplyDrafts((prev) => ({ ...prev, [lead.id]: e.target.value }))
+              }
+              className="w-full rounded-lg border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-sm text-on-secondary placeholder:text-on-secondary/40 focus:outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
+            />
+            {replyErrors[lead.id] && (
+              <p className="text-xs text-red-300">{replyErrors[lead.id]}</p>
+            )}
+            <button
+              type="button"
+              disabled={replySending === lead.id || !replyDrafts[lead.id]?.trim()}
+              onClick={() => sendReply(lead)}
+              className="btn-glass px-4 py-1.5 text-sm disabled:opacity-50"
+            >
+              {replySending === lead.id ? "Sending…" : "Send reply"}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  const actionButtons = (lead: LeadRow) => {
+    const busy = busyId === lead.id;
+    return (
+      <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
+        {lead.status !== "READ" && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => updateStatus(lead.id, "READ")}
+            className="rounded-md border border-[var(--glass-border)] px-2 py-1 text-xs hover:bg-white/5 disabled:opacity-50"
+          >
+            Mark read
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => deleteLead(lead.id)}
+          className="rounded-md border border-red-400/40 px-2 py-1 text-xs text-red-200 hover:bg-red-500/10 disabled:opacity-50"
+        >
+          Delete
+        </button>
+      </div>
+    );
+  };
+
   return (
-    <div className="glass-surface overflow-hidden rounded-xl">
-      <table className="w-full text-left text-sm text-on-secondary">
-        <thead className="border-b border-[var(--glass-border)] text-xs uppercase tracking-wide text-on-secondary/60">
-          <tr>
-            <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3">From</th>
-            <th className="px-4 py-3 hidden md:table-cell">Received</th>
-            <th className="px-4 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {leads.map((lead) => {
-            const isOpen = openId === lead.id;
-            const busy = busyId === lead.id;
-            return (
-              <Fragment key={lead.id}>
-                <tr
-                  className="cursor-pointer border-b border-[var(--glass-border)]/40 transition hover:bg-white/5"
-                  onClick={() => setOpenId(isOpen ? null : lead.id)}
+    <>
+      {/* Mobile card list */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {leads.map((lead) => {
+          const isOpen = openId === lead.id;
+          return (
+            <div key={lead.id} className="glass-surface rounded-xl overflow-hidden">
+              <button
+                type="button"
+                className="w-full text-left px-4 py-4 flex items-start gap-3 hover:bg-white/5 transition"
+                onClick={() => setOpenId(isOpen ? null : lead.id)}
+              >
+                <span
+                  className={`mt-0.5 shrink-0 inline-block rounded-full border px-2 py-0.5 text-xs ${STATUS_STYLES[lead.status]}`}
                 >
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-block rounded-full border px-2 py-0.5 text-xs ${STATUS_STYLES[lead.status]}`}
-                    >
-                      {lead.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{lead.name}</div>
-                    <div className="text-xs text-on-secondary/60">{lead.email}</div>
-                  </td>
-                  <td className="px-4 py-3 hidden md:table-cell text-on-secondary/70">
-                    {new Date(lead.createdAt).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div
-                      className="inline-flex gap-2"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {lead.status !== "READ" && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => updateStatus(lead.id, "READ")}
-                          className="rounded-md border border-[var(--glass-border)] px-2 py-1 text-xs hover:bg-white/5 disabled:opacity-50"
-                        >
-                          Mark read
-                        </button>
-                      )}
-                      {lead.status !== "ARCHIVED" && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => updateStatus(lead.id, "ARCHIVED")}
-                          className="rounded-md border border-[var(--glass-border)] px-2 py-1 text-xs hover:bg-white/5 disabled:opacity-50"
-                        >
-                          Archive
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => deleteLead(lead.id)}
-                        className="rounded-md border border-red-400/40 px-2 py-1 text-xs text-red-200 hover:bg-red-500/10 disabled:opacity-50"
+                  {lead.status}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-sm text-on-secondary truncate">{lead.name}</div>
+                  <div className="text-xs text-on-secondary/60 truncate">{lead.email}</div>
+                  <div className="text-xs text-on-secondary/40 mt-0.5">
+                    {new Date(lead.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+                <svg
+                  className="mt-1 shrink-0 text-on-secondary/40 transition-transform"
+                  style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+                  width="16" height="16" viewBox="0 0 16 16" fill="none"
+                >
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {isOpen && (
+                <>
+                  {expandedDetail(lead)}
+                  <div className="px-4 pb-4">{actionButtons(lead)}</div>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="glass-surface overflow-hidden rounded-xl hidden md:block">
+        <table className="w-full text-left text-sm text-on-secondary">
+          <thead className="border-b border-[var(--glass-border)] text-xs uppercase tracking-wide text-on-secondary/60">
+            <tr>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">From</th>
+              <th className="px-4 py-3">Received</th>
+              <th className="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {leads.map((lead) => {
+              const isOpen = openId === lead.id;
+              return (
+                <Fragment key={lead.id}>
+                  <tr
+                    className="cursor-pointer border-b border-[var(--glass-border)]/40 transition hover:bg-white/5"
+                    onClick={() => setOpenId(isOpen ? null : lead.id)}
+                  >
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block rounded-full border px-2 py-0.5 text-xs ${STATUS_STYLES[lead.status]}`}
                       >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                {isOpen && (
-                  <tr className="border-b border-[var(--glass-border)]/40 bg-black/10">
-                    <td colSpan={4} className="px-4 py-4 space-y-4">
-                      <p className="whitespace-pre-wrap text-on-secondary/90">{lead.message}</p>
-                      <div className="border-t border-[var(--glass-border)]/40 pt-4 space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-on-secondary/50">
-                          Reply to {lead.email}
-                        </p>
-                        {replySent[lead.id] ? (
-                          <div className="flex items-center gap-2 text-sm text-emerald-300">
-                            <span>&#10003;</span>
-                            <span>Reply sent to {lead.name}.</span>
-                            <button
-                              type="button"
-                              className="ml-2 text-xs text-on-secondary/50 hover:text-on-secondary underline"
-                              onClick={() => setReplySent((prev) => ({ ...prev, [lead.id]: false }))}
-                            >
-                              Send another
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <textarea
-                              rows={4}
-                              placeholder="Type your reply…"
-                              value={replyDrafts[lead.id] ?? ""}
-                              onChange={(e) =>
-                                setReplyDrafts((prev) => ({ ...prev, [lead.id]: e.target.value }))
-                              }
-                              className="w-full rounded-lg border border-[var(--glass-border)] bg-white/5 px-3 py-2 text-sm text-on-secondary placeholder:text-on-secondary/40 focus:outline-none focus:ring-1 focus:ring-blue-500/50 resize-none"
-                            />
-                            {replyErrors[lead.id] && (
-                              <p className="text-xs text-red-300">{replyErrors[lead.id]}</p>
-                            )}
-                            <button
-                              type="button"
-                              disabled={replySending === lead.id || !replyDrafts[lead.id]?.trim()}
-                              onClick={() => sendReply(lead)}
-                              className="btn-glass px-4 py-1.5 text-sm disabled:opacity-50"
-                            >
-                              {replySending === lead.id ? "Sending…" : "Send reply"}
-                            </button>
-                          </>
-                        )}
+                        {lead.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{lead.name}</div>
+                      <div className="text-xs text-on-secondary/60">{lead.email}</div>
+                    </td>
+                    <td className="px-4 py-3 text-on-secondary/70">
+                      {new Date(lead.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex gap-2" onClick={(e) => e.stopPropagation()}>
+                        {actionButtons(lead)}
                       </div>
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                  {isOpen && (
+                    <tr className="border-b border-[var(--glass-border)]/40">
+                      <td colSpan={4} className="p-0">
+                        {expandedDetail(lead)}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
