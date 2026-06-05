@@ -124,7 +124,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
               Start a project
             </Link>
 
-            {account ? (
+            {account && (
               <div className="flex gap-2">
                 <Link href={account.href} onClick={close} className="btn-ghost flex-1 justify-center py-2 text-sm">
                   {account.label}
@@ -135,18 +135,6 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
                   </button>
                 </form>
               </div>
-            ) : (
-              <Link
-                href="/login"
-                onClick={close}
-                className="btn-ghost w-full justify-center py-2 text-sm"
-                style={{
-                  opacity: open ? 1 : 0,
-                  transition: `opacity 0.2s ease ${links.length * 35 + 80}ms`,
-                }}
-              >
-                Login
-              </Link>
             )}
           </div>
         </div>

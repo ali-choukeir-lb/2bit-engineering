@@ -19,16 +19,17 @@
 }
 
 html {
+  background-color: #060f1a;
   scroll-behavior: smooth;
 }
 
 @layer base {
   html,
   body {
-    background:
+    background-color: #060f1a;
+    background-image:
       radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14, 143, 207, 0.10) 0%, transparent 60%),
       radial-gradient(ellipse at top, #143a5f 0%, #0a1a2c 55%, #060f1a 100%);
-    background-attachment: fixed;
     color: var(--on-secondary);
     font-family: var(--font-sans), Arial, sans-serif;
     -webkit-font-smoothing: antialiased;

@@ -36,7 +36,7 @@ export default async function Nav() {
         </ul>
 
         <div className="hidden items-center gap-2 lg:flex">
-          {user ? (
+          {user && (
             <>
               <Link href={accountHref} className="btn-ghost px-4 py-1.5 text-sm">
                 {accountLabel}
@@ -47,10 +47,6 @@ export default async function Nav() {
                 </button>
               </form>
             </>
-          ) : (
-            <Link href="/login" className="btn-ghost px-4 py-1.5 text-sm">
-              Login
-            </Link>
           )}
         </div>
 
