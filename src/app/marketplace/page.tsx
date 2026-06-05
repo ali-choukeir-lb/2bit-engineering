@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOptionalUser } from "@/lib/authz";
 
@@ -53,45 +52,12 @@ export default async function MarketplacePage() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-[var(--glass-border)]/60 pt-8 md:flex-row md:items-center md:justify-between">
-          {user ? (
-            <>
-              <div>
-                <p className="font-bold text-on-secondary">
-                  You&apos;re on the list
-                  {user.name ? `, ${user.name}` : ""}.
-                </p>
-                <p className="text-sm text-on-secondary/75">
-                  We&apos;ll email you the moment the marketplace opens — no other
-                  noise.
-                </p>
-              </div>
-              <Link href="/dashboard" className="btn-ghost self-start md:self-auto">
-                Back to dashboard
-              </Link>
-            </>
-          ) : (
-            <>
-              <div>
-                <p className="font-bold text-on-secondary">Want early access?</p>
-                <p className="text-sm text-on-secondary/75">
-                  Create an account and we&apos;ll notify you the moment it opens.
-                  Browsing is locked until launch.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/login?callbackUrl=/marketplace"
-                  className="btn-glass"
-                >
-                  Sign in
-                </Link>
-                <Link href="/signup" className="btn-ghost">
-                  Create account
-                </Link>
-              </div>
-            </>
-          )}
+        <div className="mt-10 border-t border-[var(--glass-border)]/60 pt-8">
+          <p className="font-bold text-on-secondary">Stay tuned</p>
+          <p className="mt-1 text-sm text-on-secondary/75">
+            We&apos;ll announce the launch on our socials and via our contact list.
+            Keep an eye out — it&apos;s coming soon.
+          </p>
         </div>
       </div>
     </section>
