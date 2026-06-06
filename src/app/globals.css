@@ -3,33 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --primary-color: #0e8fcf;
-  --secondary-color: #102c47;
-  --text-dark: #143047;
+  --primary-color: #00b4ff;
+  --secondary-color: #071020;
+  --text-dark: #0a1a2c;
   --on-primary: #ffffff;
   --on-secondary: #e9f6ff;
-  --page-bg: #0a1a2c;
-  --glow-blue: rgba(14, 143, 207, 0.75);
-  --glass-blue: linear-gradient(135deg, rgba(16, 44, 71, 0.88), rgba(16, 44, 71, 0.64));
-  --glass-blue-hover: linear-gradient(135deg, rgba(21, 58, 90, 0.9), rgba(16, 44, 71, 0.72));
-  --glass-border: rgba(159, 231, 255, 0.42);
-  --glass-shadow: 0 10px 24px rgba(8, 23, 39, 0.28);
-  --card-bg: linear-gradient(160deg, rgba(20, 48, 79, 0.96) 0%, rgba(10, 26, 44, 0.98) 100%);
-  --card-bg-hover: linear-gradient(160deg, rgba(26, 60, 96, 0.98) 0%, rgba(14, 34, 56, 1) 100%);
+  --page-bg: #070f1c;
+  --glow-blue: rgba(0, 180, 255, 0.85);
+  --glass-blue: linear-gradient(135deg, rgba(0, 20, 50, 0.75), rgba(0, 15, 35, 0.55));
+  --glass-blue-hover: linear-gradient(135deg, rgba(0, 30, 65, 0.85), rgba(0, 20, 45, 0.70));
+  --glass-border: rgba(0, 180, 255, 0.25);
+  --glass-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  --card-bg: linear-gradient(160deg, rgba(0, 20, 50, 0.92) 0%, rgba(2, 8, 20, 0.97) 100%);
+  --card-bg-hover: linear-gradient(160deg, rgba(0, 30, 65, 0.95) 0%, rgba(4, 12, 28, 1) 100%);
 }
 
 html {
-  background-color: #060f1a;
+  background-color: #070f1c;
   scroll-behavior: smooth;
 }
 
 @layer base {
   html,
   body {
-    background-color: #060f1a;
+    background-color: #070f1c;
     background-image:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14, 143, 207, 0.10) 0%, transparent 60%),
-      radial-gradient(ellipse at top, #143a5f 0%, #0a1a2c 55%, #060f1a 100%);
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(0, 180, 255, 0.10) 0%, transparent 100%);
     color: var(--on-secondary);
     font-family: var(--font-sans), Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
