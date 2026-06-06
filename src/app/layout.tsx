@@ -19,21 +19,21 @@ const spaceGrotesk = localFont({
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://2bitengineering.com";
 
 export const metadata: Metadata = {
-  title: { default: "2-bit Engineering", template: "%s — 2-bit Engineering" },
+  title: { default: "2-Bit Engineering", template: "%s — 2-Bit Engineering" },
   description:
     "Custom web solutions built on Next.js, TypeScript, and PostgreSQL. Marketing sites, admin dashboards, and custom apps — production-ready, fully owned by you.",
   metadataBase: new URL(BASE),
   openGraph: {
     type: "website",
-    siteName: "2-bit Engineering",
-    title: "2-bit Engineering",
+    siteName: "2-Bit Engineering",
+    title: "2-Bit Engineering",
     description:
       "Custom web solutions built on Next.js, TypeScript, and PostgreSQL. Production-ready, fully owned by you.",
     url: BASE,
   },
   twitter: {
     card: "summary_large_image",
-    title: "2-bit Engineering",
+    title: "2-Bit Engineering",
     description: "Web solutions built from the bits up.",
   },
 };

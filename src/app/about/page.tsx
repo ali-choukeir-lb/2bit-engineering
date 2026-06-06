@@ -71,7 +71,7 @@ export default function AboutPage() {
             Two engineers.<br />One rule: ship it right.
           </h1>
           <p className="mt-6 text-xl text-on-secondary/80 leading-relaxed">
-            We&apos;re Ali and Mohamad — co-founders of 2-bit Engineering, based in Beirut.
+            We&apos;re Ali and Mohamad — co-founders of 2-Bit Engineering, based in Beirut.
             What started as a university project became a real studio. We build marketing sites,
             dashboards, and custom web apps for startups and businesses that want production-ready
             software, not a template with their logo on it.
@@ -86,16 +86,7 @@ export default function AboutPage() {
           <h2 className="h-display mt-2 text-4xl font-bold md:text-5xl mb-10">Who we are.</h2>
           <div className="grid gap-6 md:grid-cols-2">
             {founders.map((f) => (
-              <article key={f.name} className="glass-card rounded-2xl p-8 flex flex-col gap-3">
-                <div
-                  className="flex size-12 items-center justify-center rounded-full text-lg font-bold text-white"
-                  style={{
-                    background: "linear-gradient(135deg, #0e8fcf 0%, #6366f1 100%)",
-                    boxShadow: "0 0 0 3px rgba(99,102,241,0.25)",
-                  }}
-                >
-                  {f.name[0]}
-                </div>
+              <article key={f.name} className="card-trace glass-card rounded-2xl p-8 flex flex-col gap-3">
                 <h3 className="text-2xl font-bold text-on-secondary">{f.name}</h3>
                 <p className="text-sm font-semibold text-primary uppercase tracking-wider">{f.role}</p>
                 <p className="text-on-secondary/80 leading-relaxed">{f.bio}</p>
@@ -118,12 +109,17 @@ export default function AboutPage() {
           <h2 className="h-display mt-2 text-4xl font-bold md:text-5xl mb-10">What we stand for.</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {values.map((v) => (
-              <article key={v.title} className="glass-card rounded-2xl p-6 flex flex-col gap-3">
+              <article key={v.title} className="card-trace glass-card group rounded-2xl p-6 flex flex-col gap-3">
                 <div
-                  className="flex size-10 items-center justify-center rounded-lg text-on-secondary/80"
-                  style={{ background: "rgba(14,143,207,0.12)", border: "1px solid rgba(14,143,207,0.2)" }}
+                  className="flex size-10 items-center justify-center rounded-xl text-[var(--primary-color)] transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(14,143,207,0.6)]"
+                  style={{
+                    background: "rgba(14,143,207,0.12)",
+                    border: "1px solid rgba(14,143,207,0.3)",
+                  }}
                 >
-                  {v.icon}
+                  <div className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(14,143,207,0.9)] group-hover:scale-110">
+                    {v.icon}
+                  </div>
                 </div>
                 <h3 className="text-lg font-bold text-on-secondary">{v.title}</h3>
                 <p className="text-on-secondary/80">{v.body}</p>

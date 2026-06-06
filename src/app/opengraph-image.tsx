@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "2-bit Engineering — Web solutions built from the bits up";
+export const alt = "2-Bit Engineering — Web solutions built from the bits up";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -43,7 +43,7 @@ export default function Image() {
             marginBottom: "24px",
           }}
         >
-          2-BIT ENGINEERING
+          2-Bit Engineering
         </div>
 
         <div

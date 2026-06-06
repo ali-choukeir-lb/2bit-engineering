@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/authz";
 
-export const metadata = { title: "Dashboard — 2-bit Engineering" };
+export const metadata = { title: "Dashboard — 2-Bit Engineering" };
 
 export default async function DashboardLayout({
   children,

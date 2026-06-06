@@ -66,9 +66,9 @@ async function send({
 }
 
 export async function sendVerificationEmail(to: string, code: string) {
-  const subject = "Your 2-bit Engineering verification code";
+  const subject = "Your 2-Bit Engineering verification code";
   const text = [
-    "Welcome to 2-bit Engineering.",
+    "Welcome to 2-Bit Engineering.",
     "",
     `Your verification code is: ${code}`,
     "",
@@ -85,9 +85,9 @@ export function generateVerificationCode(): string {
 }
 
 export async function sendPasswordResetEmail(to: string, code: string) {
-  const subject = "Reset your 2-bit Engineering password";
+  const subject = "Reset your 2-Bit Engineering password";
   const text = [
-    "You requested a password reset for your 2-bit Engineering account.",
+    "You requested a password reset for your 2-Bit Engineering account.",
     "",
     `Your reset code is: ${code}`,
     "",
@@ -108,17 +108,38 @@ export async function sendLeadReplyEmail({
   toName: string;
   replyBody: string;
 }): Promise<SendResult> {
-  const subject = `Re: Your inquiry — 2-bit Engineering`;
+  const subject = `Re: Your inquiry — 2-Bit Engineering`;
   const text = [
     `Hi ${toName},`,
     "",
     replyBody,
     "",
     "—",
-    "2-bit Engineering",
+    "2-Bit Engineering",
     "2bitengineering.com",
   ].join("\n");
   return send({ to, subject, text });
+}
+
+export async function sendLeadConfirmationEmail(lead: {
+  name: string;
+  email: string;
+}): Promise<SendResult> {
+  const subject = "We received your message — 2-Bit Engineering";
+  const text = [
+    `Hi ${lead.name},`,
+    "",
+    "Thanks for reaching out to 2-Bit Engineering.",
+    "",
+    "We've received your message and will get back to you within 24 hours.",
+    "",
+    "In the meantime, feel free to browse our portfolio or services at 2bitengineering.com.",
+    "",
+    "—",
+    "2-Bit Engineering",
+    "2bitengineering.com",
+  ].join("\n");
+  return send({ to: lead.email, subject, text });
 }
 
 export async function sendLeadNotificationEmail(lead: {

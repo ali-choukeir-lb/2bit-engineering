@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/authz";
 
-export const metadata = { title: "Admin — 2-bit Engineering" };
+export const metadata = { title: "Admin — 2-Bit Engineering" };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();

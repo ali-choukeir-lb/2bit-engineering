@@ -1,6 +1,6 @@
 import SignupForm from "@/components/SignupForm";
 
-export const metadata = { title: "Create account — 2-bit Engineering" };
+export const metadata = { title: "Create account — 2-Bit Engineering" };
 
 export default function SignupPage() {
   return (

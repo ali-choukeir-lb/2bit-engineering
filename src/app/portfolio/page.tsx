@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import PortfolioCard from "@/components/PortfolioCard";
 
-export const metadata = { title: "Portfolio — 2-bit Engineering" };
+export const metadata = { title: "Portfolio — 2-Bit Engineering" };
 
 export default async function PortfolioPage() {
   const items = await prisma.portfolio.findMany({

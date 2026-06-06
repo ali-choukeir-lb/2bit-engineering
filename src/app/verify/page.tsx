@@ -1,6 +1,6 @@
 import VerifyForm from "@/components/VerifyForm";
 
-export const metadata = { title: "Verify email — 2-bit Engineering" };
+export const metadata = { title: "Verify email — 2-Bit Engineering" };
 
 type Props = { searchParams: Promise<{ email?: string }> };
 

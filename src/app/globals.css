@@ -149,9 +149,20 @@ html {
 
   /* Small uppercase label that sits above section titles. */
   .eyebrow {
-    @apply mb-3 inline-block text-xs font-bold uppercase tracking-[0.28em];
+    @apply mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.28em];
     color: var(--primary-color);
     text-shadow: 0 0 14px rgba(14, 143, 207, 0.5);
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--primary-color);
+    box-shadow: 0 0 6px rgba(14, 143, 207, 0.9), 0 0 12px rgba(14, 143, 207, 0.5);
+    flex-shrink: 0;
   }
 
   /* Big gradient heading — used for hero + section titles to make typography stand out. */

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { contactSchema } from "@/lib/validators";
-import { sendLeadNotificationEmail } from "@/lib/email";
+import { sendLeadNotificationEmail, sendLeadConfirmationEmail } from "@/lib/email";
 import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -38,9 +38,15 @@ export async function POST(req: Request) {
     select: { id: true, createdAt: true },
   });
 
-  const notifyResult = await sendLeadNotificationEmail({ name, email, message });
+  const [notifyResult, confirmResult] = await Promise.all([
+    sendLeadNotificationEmail({ name, email, message }),
+    sendLeadConfirmationEmail({ name, email }),
+  ]);
   if (notifyResult && !notifyResult.ok) {
     console.error(`[contact] Lead ${lead.id} created but admin notification failed:`, notifyResult.error);
+  }
+  if (confirmResult && !confirmResult.ok) {
+    console.error(`[contact] Lead ${lead.id} created but client confirmation failed:`, confirmResult.error);
   }
 
   return NextResponse.json({ lead }, { status: 201 });

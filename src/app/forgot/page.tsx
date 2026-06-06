@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import ForgotPasswordForm from "@/components/ForgotPasswordForm";
 
-export const metadata = { title: "Forgot password — 2-bit Engineering" };
+export const metadata = { title: "Forgot password — 2-Bit Engineering" };
 
 export default function ForgotPasswordPage() {
   return (

@@ -391,7 +391,7 @@ export default async function HomePage() {
                     alt={t.name}
                     width={48}
                     height={48}
-                    className="size-12 rounded-lg object-contain"
+                    className="size-12 rounded-full object-contain ring-2 ring-primary/30"
                   />
                   <div className="text-sm">
                     <div className="font-bold text-on-secondary">{t.name}</div>

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import ResetPasswordForm from "@/components/ResetPasswordForm";
 
-export const metadata = { title: "Reset password — 2-bit Engineering" };
+export const metadata = { title: "Reset password — 2-Bit Engineering" };
 
 type Props = { searchParams: Promise<{ email?: string }> };
 

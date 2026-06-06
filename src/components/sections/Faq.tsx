@@ -12,7 +12,7 @@ export default function Faq({ items }: { items: Item[] }) {
       {items.map((item, i) => {
         const isOpen = open === i;
         return (
-          <li key={item.q} className="glass-card overflow-hidden rounded-2xl">
+          <li key={item.q} className={`glass-card overflow-hidden rounded-2xl border-l-2 transition-colors duration-300 ${isOpen ? "border-l-primary" : "border-l-transparent"}`}>
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}

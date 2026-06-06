@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/authz";
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
 
-export const metadata = { title: "Settings — 2-bit Engineering" };
+export const metadata = { title: "Settings — 2-Bit Engineering" };
 
 export default async function DashboardSettingsPage() {
   await requireUser();

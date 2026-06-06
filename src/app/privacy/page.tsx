@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How 2-bit Engineering collects, uses, and protects your personal data.",
+  description: "How 2-Bit Engineering collects, uses, and protects your personal data.",
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="text-xl font-bold text-on-secondary mb-3">Who we are</h2>
             <p>
-              2-bit Engineering is a web development studio based in Beirut, Lebanon. We build
+              2-Bit Engineering is a web development studio based in Beirut, Lebanon. We build
               marketing sites, dashboards, and custom web applications. You can reach us at{" "}
               <a href="mailto:2BitEngineering@gmail.com" className="text-primary underline">
                 2BitEngineering@gmail.com

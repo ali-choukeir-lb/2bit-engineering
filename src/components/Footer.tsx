@@ -41,10 +41,7 @@ export default async function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr] md:items-start">
           <div>
-            <Link
-              href="/"
-              className="font-display text-2xl font-bold tracking-tight text-on-secondary glow-text"
-            >
+            <Link href="/" className="font-display text-2xl font-bold tracking-tight text-on-secondary">
               2-Bit Engineering
             </Link>
             <p className="mt-3 text-sm text-on-secondary/75">
@@ -124,10 +121,11 @@ export default async function Footer() {
         </div>
 
         <div className="mt-12 border-t border-[var(--glass-border)]/60 pt-6 flex flex-col items-center gap-3 text-xs text-on-secondary/65 sm:flex-row sm:justify-between">
-          <span>&copy; {year} 2-bit Engineering. All rights reserved.</span>
+          <span>&copy; {year} 2-Bit Engineering. All rights reserved.</span>
           <nav className="flex gap-4">
             <Link href="/about" className="hover:text-on-secondary transition">About</Link>
             <Link href="/privacy" className="hover:text-on-secondary transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-on-secondary transition">Terms</Link>
           </nav>
         </div>
       </div>

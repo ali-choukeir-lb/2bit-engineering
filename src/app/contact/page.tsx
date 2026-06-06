@@ -2,7 +2,7 @@ import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import { auth } from "@/lib/auth";
 
-export const metadata = { title: "Contact — 2-bit Engineering" };
+export const metadata = { title: "Contact — 2-Bit Engineering" };
 
 export default async function ContactPage() {
   const session = await auth();

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getOptionalUser } from "@/lib/authz";
 
-export const metadata = { title: "Marketplace — 2-bit Engineering" };
+export const metadata = { title: "Marketplace — 2-Bit Engineering" };
 
 const highlights = [
   {
