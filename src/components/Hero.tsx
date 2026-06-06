@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CircuitBoard from "@/components/ui/CircuitBoard";
+import CircuitBoard from "@/components/ui/CircuitBoardLazy";
 
 export default function Hero() {
   return (
