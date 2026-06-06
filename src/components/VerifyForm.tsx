@@ -197,7 +197,7 @@ export default function VerifyForm({ initialEmail }: Props) {
           type="button"
           onClick={onResend}
           disabled={resending}
-          className="underline hover:text-[#bfefff] disabled:opacity-60"
+          className="underline hover:text-[#b0ccff] disabled:opacity-60"
         >
           {resending ? "Resending…" : "Resend code"}
         </button>

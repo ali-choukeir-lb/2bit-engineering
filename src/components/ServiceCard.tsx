@@ -2,7 +2,7 @@ import type { Service } from "@prisma/client";
 
 export default function ServiceCard({ service }: { service: Service }) {
   return (
-    <article className="card-trace glass-card group flex h-full flex-col gap-4 rounded-2xl p-6 pt-7" style={{ borderTop: "2px solid rgba(14,143,207,0.55)" }}>
+    <article className="card-trace glass-card group flex h-full flex-col gap-4 rounded-2xl p-6 pt-7" style={{ borderTop: "2px solid rgba(0,90,220,0.55)" }}>
       <header>
         <h3 className="text-xl font-bold text-on-secondary">{service.title}</h3>
        

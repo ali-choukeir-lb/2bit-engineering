@@ -5,7 +5,7 @@ export default function PortfolioCard({ item }: { item: Portfolio }) {
   return (
     <Link
       href={`/portfolio/${item.slug}`}
-      className="group glass-card flex h-full flex-col overflow-hidden rounded-2xl"
+      className="group card-trace glass-card flex h-full flex-col overflow-hidden rounded-2xl"
     >
       <div className="aspect-[16/10] w-full bg-[color:var(--secondary-color)]">
         {item.imageUrl ? (
@@ -24,7 +24,7 @@ export default function PortfolioCard({ item }: { item: Portfolio }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="text-lg font-bold text-on-secondary group-hover:text-[#bfefff]">
+        <h3 className="text-lg font-bold text-on-secondary group-hover:text-[#b0ccff]">
           {item.title}
         </h3>
         <p className="text-sm text-on-secondary/85">{item.summary}</p>

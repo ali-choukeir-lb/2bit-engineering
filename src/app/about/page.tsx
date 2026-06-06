@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
@@ -111,13 +110,13 @@ export default function AboutPage() {
             {values.map((v) => (
               <article key={v.title} className="card-trace glass-card group rounded-2xl p-6 flex flex-col gap-3">
                 <div
-                  className="flex size-10 items-center justify-center rounded-xl text-[var(--primary-color)] transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(14,143,207,0.6)]"
+                  className="flex size-10 items-center justify-center rounded-xl text-[var(--primary-color)] transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(0,90,220,0.6)]"
                   style={{
-                    background: "rgba(14,143,207,0.12)",
-                    border: "1px solid rgba(14,143,207,0.3)",
+                    background: "rgba(0,90,220,0.12)",
+                    border: "1px solid rgba(0,90,220,0.3)",
                   }}
                 >
-                  <div className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(14,143,207,0.9)] group-hover:scale-110">
+                  <div className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(0,90,220,0.9)] group-hover:scale-110">
                     {v.icon}
                   </div>
                 </div>
@@ -129,31 +128,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="relative overflow-hidden px-5 py-20 md:py-28">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(14,143,207,0.28), transparent 60%)" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 right-0 h-[300px] w-[300px] translate-x-1/3 translate-y-1/3 rounded-full opacity-40 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(99,102,241,0.25), transparent 60%)" }}
-        />
-        <div className="relative z-10 mx-auto max-w-2xl text-center">
-          <h2 className="h-display text-4xl font-bold md:text-5xl">
-            Want to work together?
-          </h2>
-          <p className="mt-4 text-lg text-on-secondary/80">
-            Tell us about your project — we&apos;ll respond within one business day.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/#contact" className="btn-glass">Start a project</Link>
-            <Link href="/portfolio" className="btn-ghost">See our work</Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

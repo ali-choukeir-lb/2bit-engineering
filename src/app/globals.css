@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --primary-color: #00b4ff;
+  --primary-color: #0077ff;
   --secondary-color: #071020;
   --text-dark: #0a1a2c;
   --on-primary: #ffffff;
-  --on-secondary: #e9f6ff;
+  --on-secondary: #e9f2ff;
   --page-bg: #070f1c;
-  --glow-blue: rgba(0, 180, 255, 0.85);
+  --glow-blue: rgba(0, 119, 255, 0.85);
   --glass-blue: linear-gradient(135deg, rgba(0, 20, 50, 0.75), rgba(0, 15, 35, 0.55));
   --glass-blue-hover: linear-gradient(135deg, rgba(0, 30, 65, 0.85), rgba(0, 20, 45, 0.70));
-  --glass-border: rgba(0, 180, 255, 0.25);
+  --glass-border: rgba(0, 119, 255, 0.28);
   --glass-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
   --card-bg: linear-gradient(160deg, rgba(0, 20, 50, 0.92) 0%, rgba(2, 8, 20, 0.97) 100%);
   --card-bg-hover: linear-gradient(160deg, rgba(0, 30, 65, 0.95) 0%, rgba(4, 12, 28, 1) 100%);
@@ -28,7 +28,7 @@ html {
   body {
     background-color: #070f1c;
     background-image:
-      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(0, 180, 255, 0.10) 0%, transparent 100%);
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(0, 100, 255, 0.12) 0%, transparent 100%);
     color: var(--on-secondary);
     font-family: var(--font-sans), Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -84,7 +84,7 @@ html {
   .btn-glass:hover {
     background: var(--glass-blue-hover);
     color: var(--on-primary);
-    text-shadow: 0 0 6px rgba(14, 143, 207, 0.9), 0 0 14px rgba(14, 143, 207, 0.55);
+    text-shadow: 0 0 6px rgba(0, 90, 220, 0.9), 0 0 14px rgba(0, 90, 220, 0.55);
     transform: translateY(-1px);
   }
 
@@ -97,8 +97,8 @@ html {
   }
 
   .btn-ghost:hover {
-    background: rgba(14, 143, 207, 0.08);
-    border-color: rgba(159, 231, 255, 0.75);
+    background: rgba(0, 90, 220, 0.10);
+    border-color: rgba(120, 180, 255, 0.75);
     color: #ffffff;
     transform: translateY(-1px);
   }
@@ -130,8 +130,8 @@ html {
 
   .glass-card:hover {
     background: var(--card-bg-hover);
-    border-color: rgba(159, 231, 255, 0.7);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(14, 143, 207, 0.15);
+    border-color: rgba(120, 180, 255, 0.7);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 90, 220, 0.18);
   }
 
   .nav-link {
@@ -141,7 +141,7 @@ html {
 
   .nav-link:hover,
   .nav-link:focus-visible {
-    color: #bfefff;
+    color: #b0ccff;
     text-shadow: 0 0 6px var(--glow-blue), 0 0 14px var(--glow-blue);
     outline: none;
   }
@@ -150,7 +150,7 @@ html {
   .eyebrow {
     @apply mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.28em];
     color: var(--primary-color);
-    text-shadow: 0 0 14px rgba(14, 143, 207, 0.5);
+    text-shadow: 0 0 14px rgba(0, 90, 220, 0.55);
   }
 
   .eyebrow::before {
@@ -160,30 +160,30 @@ html {
     height: 6px;
     border-radius: 9999px;
     background: var(--primary-color);
-    box-shadow: 0 0 6px rgba(14, 143, 207, 0.9), 0 0 12px rgba(14, 143, 207, 0.5);
+    box-shadow: 0 0 6px rgba(0, 90, 220, 0.9), 0 0 12px rgba(0, 90, 220, 0.5);
     flex-shrink: 0;
   }
 
   /* Big gradient heading — used for hero + section titles to make typography stand out. */
   .h-display {
-    background: linear-gradient(90deg, #ffffff 0%, #cdeeff 45%, #0e8fcf 100%);
+    background: linear-gradient(90deg, #ffffff 0%, #c0d8ff 45%, #0055cc 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 28px rgba(14, 143, 207, 0.28);
+    text-shadow: 0 0 28px rgba(0, 90, 220, 0.30);
   }
 
   .h-glow {
     text-shadow:
-      0 0 12px rgba(14, 143, 207, 0.65),
-      0 0 28px rgba(14, 143, 207, 0.35);
+      0 0 12px rgba(0, 90, 220, 0.65),
+      0 0 28px rgba(0, 90, 220, 0.35);
   }
 
   /* Decorative grid backdrop used behind hero / section dividers. */
   .grid-backdrop {
     background-image:
-      linear-gradient(rgba(159, 231, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(159, 231, 255, 0.06) 1px, transparent 1px);
+      linear-gradient(rgba(120, 180, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 180, 255, 0.06) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 75%);
@@ -205,9 +205,9 @@ html {
       from var(--trace-angle),
       transparent 0%,
       transparent 70%,
-      rgba(14, 143, 207, 0.45) 79%,
-      rgba(159, 231, 255, 0.95) 87%,
-      rgba(14, 143, 207, 0.7) 93%,
+      rgba(0, 90, 220, 0.50) 79%,
+      rgba(120, 180, 255, 0.95) 87%,
+      rgba(0, 90, 220, 0.75) 93%,
       transparent 100%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -235,8 +235,8 @@ html {
 
   .field-input:focus {
     outline: none;
-    border-color: rgba(159, 231, 255, 0.85);
+    border-color: rgba(120, 180, 255, 0.85);
     background: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 0 0 3px rgba(14, 143, 207, 0.22);
+    box-shadow: 0 0 0 3px rgba(0, 90, 220, 0.24);
   }
 }

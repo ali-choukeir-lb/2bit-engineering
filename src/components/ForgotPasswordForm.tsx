@@ -53,7 +53,7 @@ export default function ForgotPasswordForm() {
         </Link>
         <p className="text-center text-sm text-on-secondary/80">
           Back to{" "}
-          <Link href="/login" className="underline hover:text-[#bfefff]">
+          <Link href="/login" className="underline hover:text-[#b0ccff]">
             Sign in
           </Link>
         </p>
@@ -87,7 +87,7 @@ export default function ForgotPasswordForm() {
 
       <p className="text-center text-sm text-on-secondary/80">
         Remembered it?{" "}
-        <Link href="/login" className="underline hover:text-[#bfefff]">
+        <Link href="/login" className="underline hover:text-[#b0ccff]">
           Sign in
         </Link>
       </p>

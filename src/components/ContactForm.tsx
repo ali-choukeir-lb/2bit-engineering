@@ -47,7 +47,7 @@ export default function ContactForm() {
           .signal-ring {
             position: absolute; inset: 0;
             border-radius: 9999px;
-            border: 1px solid rgba(14,143,207,0.55);
+            border: 1px solid rgba(0,90,220,0.55);
             animation: signal-ring 1.6s ease-out forwards;
           }
           @keyframes card-in {
@@ -57,8 +57,8 @@ export default function ContactForm() {
         `}</style>
 
         <div
-          className="flex flex-col items-center gap-5 rounded-2xl border border-[var(--glass-border)] bg-[rgba(14,143,207,0.07)] px-6 py-10 text-center"
-          style={{ boxShadow: "0 0 40px rgba(14,143,207,0.1), inset 0 0 0 1px rgba(159,231,255,0.08)", animation: "card-in 0.4s ease-out forwards" }}
+          className="flex flex-col items-center gap-5 rounded-2xl border border-[var(--glass-border)] bg-[rgba(0,90,220,0.07)] px-6 py-10 text-center"
+          style={{ boxShadow: "0 0 40px rgba(0,90,220,0.10), inset 0 0 0 1px rgba(120,180,255,0.08)", animation: "card-in 0.4s ease-out forwards" }}
         >
           {/* Icon with pulse rings */}
           <div className="relative flex size-16 items-center justify-center">
@@ -67,7 +67,7 @@ export default function ContactForm() {
             <span className="signal-ring" style={{ animationDelay: "700ms" }} />
             <div
               className="relative flex size-16 items-center justify-center rounded-full"
-              style={{ background: "rgba(14,143,207,0.15)", border: "1px solid rgba(14,143,207,0.4)", boxShadow: "0 0 24px rgba(14,143,207,0.35)" }}
+              style={{ background: "rgba(0,90,220,0.15)", border: "1px solid rgba(0,90,220,0.4)", boxShadow: "0 0 24px rgba(0,90,220,0.35)" }}
             >
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60c8f5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <polyline points="20 6 9 17 4 12" />

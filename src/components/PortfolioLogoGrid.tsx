@@ -35,7 +35,7 @@ function Cell({ item, bright }: { item: Portfolio | null; bright: boolean }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className={`font-bold transition-colors group-hover:text-[#bfefff] ${bright ? "text-on-secondary" : "text-on-secondary/80"}`}>
+        <h3 className={`font-bold transition-colors group-hover:text-[#b0ccff] ${bright ? "text-on-secondary" : "text-on-secondary/80"}`}>
           {item.title}
         </h3>
         <p className="line-clamp-2 text-sm text-on-secondary/70">{item.summary}</p>

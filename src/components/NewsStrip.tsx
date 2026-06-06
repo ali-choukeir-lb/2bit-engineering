@@ -208,7 +208,7 @@ export default function NewsStrip() {
             className="h-full min-w-[54px] cursor-grab rounded-full border active:cursor-grabbing"
             style={{
               background: "var(--glass-blue-hover)",
-              borderColor: "rgba(159, 231, 255, 0.65)",
+              borderColor: "rgba(120, 180, 255, 0.65)",
               boxShadow:
                 "0 0 6px var(--glow-blue), 0 0 14px rgba(88, 192, 234, 0.45), inset 0 0 6px rgba(125, 217, 247, 0.25)",
               transition:

@@ -89,7 +89,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
                   onClick={() => { l.hash && setHash(l.hash); close(); }}
                   className="relative flex items-center px-5 py-3 text-sm font-bold transition-colors hover:bg-white/5"
                   style={{
-                    color: active ? "#bfefff" : "var(--on-secondary)",
+                    color: active ? "#b0ccff" : "var(--on-secondary)",
                     opacity: open ? 1 : 0,
                     transform: open ? "translateX(0)" : "translateX(-8px)",
                     transition: `opacity 0.2s ease ${i * 35}ms, transform 0.2s ease ${i * 35}ms, color 0.15s`,

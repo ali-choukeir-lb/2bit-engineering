@@ -165,16 +165,16 @@ export default async function HomePage() {
                 className="card-trace glass-card group flex flex-col gap-4 rounded-2xl p-6"
               >
                 <div
-                  className="flex size-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(14,143,207,0.6)]"
+                  className="flex size-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(0,90,220,0.6)]"
                   style={{
-                    background: "rgba(14,143,207,0.12)",
-                    border: "1px solid rgba(14,143,207,0.3)",
+                    background: "rgba(0,90,220,0.12)",
+                    border: "1px solid rgba(0,90,220,0.3)",
                   }}
                 >
                   <f.icon
                     size={20}
                     style={{ color: "var(--primary-color)" }}
-                    className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(14,143,207,0.9)] group-hover:scale-110"
+                    className="transition-all duration-300 group-hover:drop-shadow-[0_0_6px_rgba(0,90,220,0.9)] group-hover:scale-110"
                   />
                 </div>
                 <h3 className="text-lg font-bold text-on-secondary">{f.title}</h3>
@@ -205,7 +205,7 @@ export default async function HomePage() {
               aria-hidden
               className="absolute top-8 left-0 right-0 hidden h-px lg:block"
               style={{
-                background: "linear-gradient(90deg, transparent 4%, rgba(14,143,207,0.35) 20%, rgba(14,143,207,0.35) 80%, transparent 96%)",
+                background: "linear-gradient(90deg, transparent 4%, rgba(0,90,220,0.35) 20%, rgba(0,90,220,0.35) 80%, transparent 96%)",
               }}
             />
 
@@ -218,21 +218,21 @@ export default async function HomePage() {
               <article
                 key={s.step}
                 className="card-trace glass-card group relative flex flex-col gap-5 rounded-2xl p-6 pt-7 cursor-default"
-                style={{ borderTop: "2px solid rgba(14,143,207,0.55)" }}
+                style={{ borderTop: "2px solid rgba(0,90,220,0.55)" }}
               >
                 {/* glowing step badge */}
                 <div
                   className="absolute -top-4 left-6 flex size-8 items-center justify-center rounded-full text-xs font-bold text-white transition-all duration-300 group-hover:scale-110"
                   style={{
                     background: "var(--glass-blue)",
-                    border: "1px solid rgba(14,143,207,0.7)",
-                    boxShadow: "0 0 12px rgba(14,143,207,0.5)",
+                    border: "1px solid rgba(0,90,220,0.7)",
+                    boxShadow: "0 0 12px rgba(0,90,220,0.5)",
                   }}
                 >
                   {s.step}
                 </div>
 
-                <h3 className="mt-2 text-lg font-bold text-on-secondary transition-colors duration-300 group-hover:text-[#bfefff]">
+                <h3 className="mt-2 text-lg font-bold text-on-secondary transition-colors duration-300 group-hover:text-[#b0ccff]">
                   {s.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-on-secondary/75 transition-colors duration-300 group-hover:text-on-secondary/90">

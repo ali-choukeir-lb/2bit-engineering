@@ -38,13 +38,13 @@ export default function NavLinks() {
           <li key={l.href}>
             <Link
               href={l.href}
-              className={`nav-link rounded-md transition-colors hover:bg-[rgba(14,143,207,0.12)] ${active ? 'text-[#bfefff]' : ''}`}
+              className={`nav-link rounded-md transition-colors hover:bg-[rgba(0,90,220,0.12)] ${active ? 'text-[#b0ccff]' : ''}`}
               onClick={() => l.hash && setHash(l.hash)}
             >
               {active && (
                 <span
                   className="mr-0.5"
-                  style={{ color: "var(--primary-color)", textShadow: "0 0 6px rgba(14,143,207,0.9), 0 0 14px rgba(14,143,207,0.5)" }}
+                  style={{ color: "var(--primary-color)", textShadow: "0 0 6px rgba(0,90,220,0.9), 0 0 14px rgba(0,90,220,0.5)" }}
                 >/</span>
               )}
               {l.label}

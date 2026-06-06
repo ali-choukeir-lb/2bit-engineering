@@ -121,7 +121,7 @@ export default function CircuitBoard() {
         ctx.beginPath()
         ctx.moveTo(e.x1, e.y1)
         ctx.lineTo(e.x2, e.y2)
-        ctx.strokeStyle = `rgba(14,143,207,${0.13 + prox * 0.48})`
+        ctx.strokeStyle = `rgba(0,90,220,${0.13 + prox * 0.48})`
         ctx.lineWidth = 1.2 + prox * 1.8
         ctx.stroke()
       })
@@ -136,7 +136,7 @@ export default function CircuitBoard() {
           const size = 7 + prox * 3
           ctx.beginPath()
           ctx.roundRect(n.x - size / 2, n.y - size / 2, size, size, 2)
-          ctx.fillStyle = `rgba(14,143,207,${0.3 + prox * 0.55})`
+          ctx.fillStyle = `rgba(0,90,220,${0.3 + prox * 0.55})`
           ctx.fill()
           // Inner marking
           ctx.beginPath()
@@ -147,7 +147,7 @@ export default function CircuitBoard() {
           // Via: ring with drill hole
           ctx.beginPath()
           ctx.arc(n.x, n.y, 4 + prox * 2.5, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(14,143,207,${0.22 + prox * 0.5})`
+          ctx.fillStyle = `rgba(0,90,220,${0.22 + prox * 0.5})`
           ctx.fill()
           ctx.beginPath()
           ctx.arc(n.x, n.y, 1.8, 0, Math.PI * 2)
@@ -191,9 +191,9 @@ export default function CircuitBoard() {
 
         // Glow halo
         const g = ctx.createRadialGradient(px, py, 0, px, py, 14)
-        g.addColorStop(0, `rgba(159,231,255,${p.alpha})`)
-        g.addColorStop(0.3, `rgba(14,143,207,${p.alpha * 0.5})`)
-        g.addColorStop(1, 'rgba(14,143,207,0)')
+        g.addColorStop(0, `rgba(120,180,255,${p.alpha})`)
+        g.addColorStop(0.3, `rgba(0,90,220,${p.alpha * 0.5})`)
+        g.addColorStop(1, 'rgba(0,90,220,0)')
         ctx.beginPath()
         ctx.arc(px, py, 14, 0, Math.PI * 2)
         ctx.fillStyle = g

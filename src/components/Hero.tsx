@@ -9,7 +9,7 @@ export default function Hero() {
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[640px] w-[640px] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(14,143,207,0.28), transparent 60%)" }}
+        style={{ background: "radial-gradient(circle, rgba(0,90,220,0.30), transparent 60%)" }}
       />
       <div
         aria-hidden
@@ -18,7 +18,7 @@ export default function Hero() {
       />
 
 <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
-        <span className="eyebrow" style={{ color: "#e0f5ff", textShadow: "0 1px 8px rgba(6,13,26,0.9), 0 0 20px rgba(6,13,26,0.7)" }}>Web · Backend · Cloud</span>
+        <span className="eyebrow [&::before]:hidden" style={{ color: "#e0f5ff", textShadow: "0 1px 8px rgba(6,13,26,0.9), 0 0 20px rgba(6,13,26,0.7)" }}>Web · Backend · Cloud</span>
         <h1 className="h-display text-5xl font-bold leading-[1.08] md:text-6xl lg:text-7xl">
           Building solutions
           <br />

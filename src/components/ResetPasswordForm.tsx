@@ -245,7 +245,7 @@ export default function ResetPasswordForm({ initialEmail }: Props) {
           type="button"
           onClick={onResend}
           disabled={resending}
-          className="underline hover:text-[#bfefff] disabled:opacity-60"
+          className="underline hover:text-[#b0ccff] disabled:opacity-60"
         >
           {resending ? "Resending…" : "Resend code"}
         </button>
@@ -253,7 +253,7 @@ export default function ResetPasswordForm({ initialEmail }: Props) {
       </div>
 
       <p className="text-center text-sm text-on-secondary/80">
-        <Link href="/login" className="underline hover:text-[#bfefff]">
+        <Link href="/login" className="underline hover:text-[#b0ccff]">
           Back to sign in
         </Link>
       </p>
