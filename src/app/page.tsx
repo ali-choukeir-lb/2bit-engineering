@@ -297,6 +297,10 @@ export default async function HomePage() {
                     ? "ring-1 ring-primary/60 lg:scale-[1.02]"
                     : ""
                 }`}
+                style={t.featured ? {
+                  background: "linear-gradient(160deg, rgba(0, 35, 90, 0.95) 0%, rgba(0, 15, 45, 0.98) 100%)",
+                  boxShadow: "0 0 0 1px rgba(0,90,220,0.45), 0 0 40px rgba(0,90,220,0.35), 0 0 80px rgba(0,90,220,0.15), 0 20px 48px rgba(0,0,0,0.55)",
+                } : undefined}
               >
                 <header className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">

@@ -29,11 +29,19 @@ export default function Hero() {
           businesses that need to move fast without skipping the fundamentals.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link href="#contact" className="btn-glass">
+          <Link href="#contact" className="btn-glass btn-trace">
             Start your project
           </Link>
-          <Link href="#services" className="btn-ghost">
+          <Link
+            href="#services"
+            className="btn-ghost group inline-flex items-center gap-2"
+            style={{
+              borderColor: "rgba(120,180,255,0.55)",
+              boxShadow: "0 0 14px rgba(120,180,255,0.10)",
+            }}
+          >
             View services
+            <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
           </Link>
         </div>
       </div>

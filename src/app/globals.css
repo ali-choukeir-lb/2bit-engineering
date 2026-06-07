@@ -59,6 +59,13 @@ html {
   to   { --trace-angle: 360deg; }
 }
 
+@keyframes nav-cta-pulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.07); box-shadow: 0 0 28px rgba(0,90,220,0.60); }
+  65%  { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
 @layer utilities {
   .reveal {
     opacity: 0;
@@ -223,6 +230,55 @@ html {
   .card-trace:hover::before {
     opacity: 1;
     animation-play-state: running;
+  }
+
+  /* One-shot scale pulse for the nav Contact button after idle. */
+  .nav-cta-pulse {
+    animation: nav-cta-pulse 0.7s ease-in-out;
+  }
+
+  /* Faster + brighter trace variant — overrides speed and peak colours. */
+  .btn-trace-fast::before {
+    animation-duration: 1.8s;
+    background: conic-gradient(
+      from var(--trace-angle),
+      transparent 0%,
+      transparent 55%,
+      rgba(0, 90, 220, 0.70) 67%,
+      rgba(180, 220, 255, 1) 79%,
+      rgba(0, 90, 220, 0.95) 89%,
+      transparent 100%
+    );
+  }
+
+  /* Always-running trace border for the primary CTA button. */
+  .btn-trace {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .btn-trace::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--trace-angle),
+      transparent 0%,
+      transparent 60%,
+      rgba(0, 90, 220, 0.55) 72%,
+      rgba(120, 180, 255, 1) 82%,
+      rgba(0, 90, 220, 0.80) 90%,
+      transparent 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 1;
+    animation: trace-spin 3s linear infinite;
+    pointer-events: none;
   }
 
   /* Form inputs reused across hero/contact/newsletter. */

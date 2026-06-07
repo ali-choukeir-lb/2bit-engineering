@@ -11,23 +11,44 @@ const links = [
   { href: '/marketplace', label: 'Marketplace', hash: null },
   { href: '/about', label: 'About', hash: null },
   { href: '/#faq', label: 'FAQ', hash: 'faq' },
-  { href: '/#contact', label: 'Contact', hash: 'contact' },
 ]
+
+const hashSections = links.flatMap((l) => (l.hash ? [l.hash] : []))
 
 export default function NavLinks() {
   const pathname = usePathname()
-  const [hash, setHash] = useState('')
+  const [activeHash, setActiveHash] = useState('')
 
   useEffect(() => {
-    setHash(window.location.hash.replace('#', ''))
-    const onHash = () => setHash(window.location.hash.replace('#', ''))
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
+    if (pathname !== '/') {
+      setActiveHash('')
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHash(entry.target.id)
+          }
+        }
+      },
+      // -80px top offset accounts for the sticky nav height;
+      // -66% bottom margin means only the top ~third of the viewport triggers activation
+      { rootMargin: '-80px 0px -66% 0px', threshold: 0 }
+    )
+
+    hashSections.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+
+    return () => observer.disconnect()
+  }, [pathname])
 
   function isActive(link: (typeof links)[number]) {
     if (link.hash === null) return pathname === link.href
-    return pathname === '/' && hash === link.hash
+    return pathname === '/' && activeHash === link.hash
   }
 
   return (
@@ -39,7 +60,7 @@ export default function NavLinks() {
             <Link
               href={l.href}
               className={`nav-link rounded-md transition-colors hover:bg-[rgba(0,90,220,0.12)] ${active ? 'text-[#b0ccff]' : ''}`}
-              onClick={() => l.hash && setHash(l.hash)}
+              onClick={() => l.hash && setActiveHash(l.hash)}
             >
               {active && (
                 <span

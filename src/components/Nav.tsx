@@ -4,6 +4,8 @@ import { signOut } from "@/lib/auth";
 import MobileMenu from "@/components/MobileMenu";
 import LogoLink from "@/components/LogoLink";
 import NavLinks from "@/components/NavLinks";
+import NavScrollWrapper from "@/components/NavScrollWrapper";
+import ContactNavButton from "@/components/ContactNavButton";
 
 const links = [
   { href: "/#services", label: "Services", hash: "services" },
@@ -12,7 +14,6 @@ const links = [
   { href: "/marketplace", label: "Marketplace", hash: null },
   { href: "/about", label: "About", hash: null },
   { href: "/#faq", label: "FAQ", hash: "faq" },
-  { href: "/#contact", label: "Contact", hash: "contact" },
 ];
 
 async function signOutAction() {
@@ -27,7 +28,7 @@ export default async function Nav() {
   const accountLabel = isAdmin ? "Admin" : "Dashboard";
 
   return (
-    <header className="glass-surface sticky top-0 z-50 px-5 py-3">
+    <NavScrollWrapper>
       <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 lg:grid lg:grid-cols-[auto_1fr_auto]">
         <LogoLink />
 
@@ -36,6 +37,7 @@ export default async function Nav() {
         </ul>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ContactNavButton />
           {user && (
             <>
               <Link href={accountHref} className="btn-ghost px-4 py-1.5 text-sm">
@@ -58,6 +60,6 @@ export default async function Nav() {
           />
         </div>
       </nav>
-    </header>
+    </NavScrollWrapper>
   );
 }
