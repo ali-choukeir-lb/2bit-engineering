@@ -49,7 +49,8 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex size-10 items-center justify-center rounded-lg border border-[var(--glass-border)] text-on-secondary transition hover:bg-white/5"
+        className="inline-flex size-10 items-center justify-center rounded-lg border border-[rgba(120,180,255,0.35)] text-on-secondary transition hover:border-[rgba(120,180,255,0.65)] hover:bg-[rgba(0,90,220,0.10)]"
+        style={{ boxShadow: open ? "0 0 14px rgba(0,90,220,0.30)" : "none", transition: "box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease" }}
       >
         <span className={`hamburger ${open ? "hamburger--open" : ""}`} aria-hidden>
           <span />
@@ -66,15 +67,15 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
       >
         <div
           style={{
-            background: "linear-gradient(160deg, rgba(14,38,62,0.98) 0%, rgba(8,20,36,1) 100%)",
-            border: "1px solid var(--glass-border)",
+            background: "linear-gradient(160deg, rgba(0,20,55,0.98) 0%, rgba(4,10,22,1) 100%)",
+            border: "1px solid rgba(0,90,220,0.30)",
             borderRadius: "18px",
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
             transform: open ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.97)",
             opacity: open ? 1 : 0,
             transition: "transform 0.25s cubic-bezier(0.4,0,0.2,1), opacity 0.2s ease",
-            boxShadow: "0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(159,231,255,0.05)",
+            boxShadow: "0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(120,180,255,0.06), 0 0 40px rgba(0,90,220,0.12)",
             overflow: "hidden",
           }}
         >
@@ -87,7 +88,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
                   key={l.href}
                   href={l.href}
                   onClick={() => { l.hash && setHash(l.hash); close(); }}
-                  className="relative flex items-center px-5 py-3 text-sm font-bold transition-colors hover:bg-white/5"
+                  className="mobile-nav-link relative flex items-center px-5 py-3 text-sm font-bold transition-colors hover:bg-[rgba(0,90,220,0.10)]"
                   style={{
                     color: active ? "#b0ccff" : "var(--on-secondary)",
                     opacity: open ? 1 : 0,
@@ -115,13 +116,20 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
             <Link
               href="/#contact"
               onClick={close}
-              className="btn-glass w-full justify-center py-2.5 text-sm"
+              className="btn-glass btn-trace w-full justify-center py-2.5 text-sm"
               style={{
                 opacity: open ? 1 : 0,
                 transition: `opacity 0.2s ease ${links.length * 35 + 40}ms`,
               }}
             >
-              Start a project
+              <span style={{
+                background: "linear-gradient(90deg, #ffffff 0%, #b0ccff 100%)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}>
+                Start a project
+              </span>
             </Link>
 
             {account && (
@@ -162,6 +170,8 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
         .hamburger--open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
         .hamburger--open span:nth-child(2) { opacity: 0; }
         .hamburger--open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .mobile-nav-link { transition: color 0.2s ease, text-shadow 0.2s ease, background 0.2s ease; }
+        .mobile-nav-link:hover { color: #b0ccff; text-shadow: 0 0 6px rgba(0,119,255,0.85), 0 0 14px rgba(0,119,255,0.85); }
       `}</style>
     </>
   );
