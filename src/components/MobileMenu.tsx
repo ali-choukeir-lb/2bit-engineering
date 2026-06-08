@@ -99,7 +99,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
                   {active && (
                     <span
                       className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full"
-                      style={{ background: "var(--primary-color)", boxShadow: "0 0 8px var(--primary-color)" }}
+                      style={{ background: "var(--primary-color)", boxShadow: "0 0 5px rgba(0,90,220,0.50)" }}
                     />
                   )}
                   {l.label}
@@ -171,7 +171,7 @@ export default function MobileMenu({ links, account, signOutAction }: Props) {
         .hamburger--open span:nth-child(2) { opacity: 0; }
         .hamburger--open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
         .mobile-nav-link { transition: color 0.2s ease, text-shadow 0.2s ease, background 0.2s ease; }
-        .mobile-nav-link:hover { color: #b0ccff; text-shadow: 0 0 6px rgba(0,119,255,0.85), 0 0 14px rgba(0,119,255,0.85); }
+        .mobile-nav-link:hover { color: #b0ccff; text-shadow: 0 0 8px rgba(0,100,220,0.40), 0 0 18px rgba(0,100,220,0.20); }
       `}</style>
     </>
   );

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ShieldCheck, Layers, MessageSquare, TrendingUp, Palette, Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
@@ -8,6 +7,8 @@ import PortfolioLogoGrid from "@/components/PortfolioLogoGrid";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/sections/Faq";
 import RevealInit from "@/components/ui/RevealInit";
+import TestimonialsCarousel from "@/components/TestimonialsCarousel";
+import ProcessTimeline from "@/components/ProcessTimeline";
 
 const features = [
   {
@@ -75,6 +76,7 @@ const testimonials = [
       "I finally have an online presence that reflects what I do. The platform is clean, easy to navigate, and my clients always comment on how professional it looks.",
     name: "Hussein",
     role: "Wellness coach",
+    tag: "Wellness",
     image: "/testimonial/maysaa.png",
   },
   {
@@ -82,6 +84,7 @@ const testimonials = [
       "Our students now have one place for all their lectures and course material. The structure is exactly what we needed and the platform has been rock-solid since launch.",
     name: "E-Learn Team",
     role: "Online learning platform",
+    tag: "E-learning",
     image: "/testimonial/elearn.png",
   },
   {
@@ -89,6 +92,7 @@ const testimonials = [
       "Lingora went from a concept to a fully working language platform with courses and quizzes across three languages. Fast delivery, clean code, and a smooth handover.",
     name: "Lingora",
     role: "Language learning platform",
+    tag: "Language tech",
     image: "/testimonial/lingora.png",
   },
 ];
@@ -199,48 +203,7 @@ export default async function HomePage() {
             </p>
           </header>
 
-          <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {/* connector line (desktop only) */}
-            <div
-              aria-hidden
-              className="absolute top-8 left-0 right-0 hidden h-px lg:block"
-              style={{
-                background: "linear-gradient(90deg, transparent 4%, rgba(0,90,220,0.35) 20%, rgba(0,90,220,0.35) 80%, transparent 96%)",
-              }}
-            />
-
-            {[
-              { step: "00", title: "Discovery call", body: "30 minutes, no obligation. We learn what you need, you learn how we work. If we're not a fit, we'll say so." },
-              { step: "01", title: "Scope & proposal", body: "Fixed scope, fixed price. No hourly drift. You approve the plan before a single line of code is written." },
-              { step: "10", title: "Build & review", body: "Regular check-ins as we build. You see real progress — not a big reveal at the end." },
-              { step: "11", title: "Deploy & hand over", body: "We deploy, document, and hand over the repo, database, and server config. You own everything." },
-            ].map((s) => (
-              <article
-                key={s.step}
-                className="card-trace glass-card group relative flex flex-col gap-5 rounded-2xl p-6 pt-7 cursor-default"
-                style={{ borderTop: "2px solid rgba(0,90,220,0.55)" }}
-              >
-                {/* glowing step badge */}
-                <div
-                  className="absolute -top-4 left-6 flex size-8 items-center justify-center rounded-full text-xs font-bold text-white transition-all duration-300 group-hover:scale-110"
-                  style={{
-                    background: "var(--glass-blue)",
-                    border: "1px solid rgba(0,90,220,0.7)",
-                    boxShadow: "0 0 12px rgba(0,90,220,0.5)",
-                  }}
-                >
-                  {s.step}
-                </div>
-
-                <h3 className="mt-2 text-lg font-bold text-on-secondary transition-colors duration-300 group-hover:text-[#b0ccff]">
-                  {s.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-on-secondary/75 transition-colors duration-300 group-hover:text-on-secondary/90">
-                  {s.body}
-                </p>
-              </article>
-            ))}
-          </div>
+          <ProcessTimeline />
         </div>
       </section>
 
@@ -370,41 +333,14 @@ export default async function HomePage() {
       {/* TESTIMONIALS ------------------------------------------------------ */}
       <section id="testimonials" data-reveal className="relative px-5 py-24 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <header className="mb-12 max-w-2xl">
+          <header className="mb-10 max-w-2xl">
             <span className="eyebrow">Kind words</span>
             <h2 className="h-display text-4xl font-bold md:text-5xl">
               What clients say.
             </h2>
           </header>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <figure
-                key={t.name}
-                className="card-trace glass-card flex h-full flex-col gap-5 rounded-2xl p-6"
-              >
-                <span aria-hidden className="font-display text-5xl leading-none text-primary/70">
-                  &ldquo;
-                </span>
-
-                <blockquote className="text-on-secondary/90">{t.quote}</blockquote>
-
-                <figcaption className="mt-auto flex items-center gap-3 border-t border-[var(--glass-border)] pt-4">
-                  <Image
-                    src={t.image}
-                    alt={t.name}
-                    width={48}
-                    height={48}
-                    className="size-12 rounded-full object-contain ring-2 ring-primary/30"
-                  />
-                  <div className="text-sm">
-                    <div className="font-bold text-on-secondary">{t.name}</div>
-                    <div className="text-on-secondary/70">{t.role}</div>
-                  </div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <TestimonialsCarousel items={testimonials} />
         </div>
       </section>
 

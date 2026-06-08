@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}
+
 :root {
   --primary-color: #0077ff;
   --secondary-color: #071020;
@@ -142,15 +147,49 @@ html {
   }
 
   .nav-link {
-    @apply px-2.5 py-2 font-bold text-on-secondary;
-    transition: color 0.2s ease, text-shadow 0.2s ease;
+    @apply relative px-2.5 py-2 font-bold text-on-secondary;
+    transition: color 0.2s ease;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(0, 90, 220, 0.85);
+    box-shadow: 0 0 6px rgba(0, 90, 220, 0.7), 0 0 14px rgba(0, 90, 220, 0.4);
+    transform: scaleX(0);
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    opacity: 0;
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(0.65);
+    opacity: 0.55;
+  }
+
+  .nav-link:focus-visible {
+    outline: none;
   }
 
   .nav-link:hover,
   .nav-link:focus-visible {
     color: #b0ccff;
-    text-shadow: 0 0 6px var(--glow-blue), 0 0 14px var(--glow-blue);
-    outline: none;
+  }
+
+  .nav-link--active {
+    color: #b0ccff;
+  }
+
+  .nav-link--active::after {
+    transform: scaleX(1) !important;
+    opacity: 1 !important;
+    background: rgba(0, 90, 220, 1);
+    box-shadow: 0 0 8px rgba(0, 90, 220, 0.9), 0 0 18px rgba(0, 90, 220, 0.5);
   }
 
   /* Small uppercase label that sits above section titles. */
@@ -177,7 +216,11 @@ html {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 28px rgba(0, 90, 220, 0.30);
+    text-shadow: 0 0 18px rgba(0, 90, 220, 0.15);
+  }
+
+  @media (min-width: 768px) {
+    .h-display { text-shadow: 0 0 28px rgba(0, 90, 220, 0.30); }
   }
 
   .h-glow {
@@ -227,7 +270,8 @@ html {
     pointer-events: none;
   }
 
-  .card-trace:hover::before {
+  .card-trace:hover::before,
+  .card-trace--active::before {
     opacity: 1;
     animation-play-state: running;
   }

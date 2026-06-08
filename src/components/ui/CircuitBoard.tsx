@@ -191,8 +191,8 @@ export default function CircuitBoard() {
 
         // Glow halo
         const g = ctx.createRadialGradient(px, py, 0, px, py, 14)
-        g.addColorStop(0, `rgba(120,180,255,${p.alpha})`)
-        g.addColorStop(0.3, `rgba(0,90,220,${p.alpha * 0.5})`)
+        g.addColorStop(0, `rgba(120,180,255,${p.alpha * 0.45})`)
+        g.addColorStop(0.3, `rgba(0,90,220,${p.alpha * 0.22})`)
         g.addColorStop(1, 'rgba(0,90,220,0)')
         ctx.beginPath()
         ctx.arc(px, py, 14, 0, Math.PI * 2)
@@ -202,7 +202,7 @@ export default function CircuitBoard() {
         // Bright core
         ctx.beginPath()
         ctx.arc(px, py, 2.5, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255,255,255,${p.alpha})`
+        ctx.fillStyle = `rgba(255,255,255,${p.alpha * 0.55})`
         ctx.fill()
       }
 

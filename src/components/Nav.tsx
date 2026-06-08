@@ -32,7 +32,14 @@ export default async function Nav() {
       <nav className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 lg:grid lg:grid-cols-[auto_1fr_auto]">
         <LogoLink />
 
-        <ul className="mx-auto hidden w-fit items-center gap-1 rounded-full border border-[rgba(120,180,255,0.45)] bg-[rgba(0,90,220,0.07)] px-3 py-1 lg:flex" style={{ boxShadow: "0 0 0 1px rgba(0,90,220,0.15) inset, 0 0 0 1px rgba(120,180,255,0.30), 0 4px 16px rgba(0,0,0,0.4)" }}>
+        <ul
+          className="mx-auto hidden w-fit items-center gap-1 rounded-full px-3 py-1 lg:flex"
+          style={{
+            background: "linear-gradient(160deg, rgba(0, 20, 55, 0.92) 0%, rgba(2, 8, 22, 0.97) 100%)",
+            border: "1px solid rgba(0, 90, 220, 0.55)",
+            boxShadow: "0 0 0 1px rgba(0,90,220,0.12) inset, 0 0 22px rgba(0,90,220,0.28), 0 4px 20px rgba(0,0,0,0.50)",
+          }}
+        >
           <NavLinks />
         </ul>
 
