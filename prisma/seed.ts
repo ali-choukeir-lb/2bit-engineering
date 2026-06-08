@@ -57,15 +57,20 @@ async function main() {
   });
 
   await prisma.service.upsert({
-    where: { slug: "api-and-backend" },
+    where: { slug: "workflow-automation" },
     update: {},
     create: {
-      slug: "api-and-backend",
-      title: "API & Backend",
+      slug: "workflow-automation",
+      title: "Automation",
       description:
-        "REST / tRPC APIs, authentication, databases, and integrations.",
-      features: ["PostgreSQL", "Auth & RBAC", "Third-party integrations", "CI/CD"],
-      order: 20,
+        "Custom scripts, scheduled jobs, and workflow automations that eliminate repetitive work.",
+      features: [
+        "Zapier / n8n / custom scripts",
+        "Scheduled jobs & cron",
+        "API integrations",
+        "Email & notification flows",
+      ],
+      order: 25,
     },
   });
 

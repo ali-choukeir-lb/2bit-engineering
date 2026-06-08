@@ -2,10 +2,11 @@ import type { Service } from "@prisma/client";
 import {
   Globe, Palette, ShoppingBag, Server, Smartphone,
   TrendingUp, Wrench, Sparkles, ShieldCheck, LayoutDashboard,
-  Database, Code2, CloudCog, type LucideIcon,
+  Database, Code2, CloudCog, Bot, type LucideIcon,
 } from "lucide-react";
 
 const ICON_MAP: [string, LucideIcon][] = [
+  ["automation", Bot], ["robot", Bot], ["bot", Bot],
   ["cloud", CloudCog], ["infrastructure", CloudCog],
   ["web", Globe], ["website", Globe], ["site", Globe],
   ["design", Palette], ["ui", Palette], ["ux", Palette],
