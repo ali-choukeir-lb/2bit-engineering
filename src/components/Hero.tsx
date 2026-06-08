@@ -1,5 +1,13 @@
 import Link from "next/link";
 import CircuitBoard from "@/components/ui/CircuitBoardLazy";
+import HeroTypewriter from "@/components/ui/HeroTypewriter";
+
+const badges = [
+  "Lebanon-based",
+  "Full-stack",
+  "Automation",
+  "On-time delivery",
+];
 
 export default function Hero() {
   return (
@@ -24,10 +32,32 @@ export default function Hero() {
           <br />
           from the BITS up.
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-on-secondary/85 md:text-lg">
-          2 Bit Engineering ships production-ready web, API, and design work for
-          businesses that need to move fast without skipping the fundamentals.
+
+        <div className="mt-4">
+          <HeroTypewriter />
+        </div>
+
+        <p className="mt-4 max-w-2xl text-base text-on-secondary/90 md:text-lg" style={{ textShadow: "0 1px 12px rgba(6,13,26,0.85), 0 2px 24px rgba(6,13,26,0.60)" }}>
+          Production-ready sites, APIs, and dashboards — delivered on scope,
+          documented, and fully yours the moment we ship.
         </p>
+
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {badges.map((b) => (
+            <span
+              key={b}
+              className="rounded-full px-3 py-1 text-xs font-semibold"
+              style={{
+                background: "rgba(0,90,220,0.10)",
+                border: "1px solid rgba(0,90,220,0.28)",
+                color: "#90b8ff",
+              }}
+            >
+              {b}
+            </span>
+          ))}
+        </div>
+
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link href="#contact" className="btn-glass btn-trace">
             Start your project
