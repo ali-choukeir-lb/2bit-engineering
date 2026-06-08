@@ -125,7 +125,7 @@ export default function AboutPage() {
             {stack.map((s) => (
               <div
                 key={s.label}
-                className="glass-card rounded-2xl p-6 flex flex-col gap-3"
+                className="card-trace glass-card rounded-2xl p-6 flex flex-col gap-3"
                 style={{ border: "1px solid rgba(0,90,220,0.20)" }}
               >
                 <p className="text-xs font-bold uppercase tracking-widest text-on-secondary/50">{s.label}</p>
