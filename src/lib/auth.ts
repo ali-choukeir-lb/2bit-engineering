@@ -52,6 +52,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = (user as { id: string }).id;
         token.role = (user as { role: "USER" | "ADMIN" }).role;
+        token.roleCheckedAt = Date.now();
+      } else if (
+        token.id &&
+        (!token.roleCheckedAt || Date.now() - (token.roleCheckedAt as number) > 5 * 60 * 1000)
+      ) {
+        // Re-fetch role from DB every 5 min so promotions/demotions take effect promptly.
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { role: true },
+        });
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.roleCheckedAt = Date.now();
+        } else {
+          return null;
+        }
       }
       return token;
     },

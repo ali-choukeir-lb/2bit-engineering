@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
 export async function requireUser() {
@@ -17,4 +18,13 @@ export async function requireAdmin() {
 export async function getOptionalUser() {
   const session = await auth();
   return session?.user ?? null;
+}
+
+/** For use inside API route handlers — returns a 403 JSON response if not admin, otherwise null. */
+export async function requireAdminApi(): Promise<NextResponse | null> {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return null;
 }

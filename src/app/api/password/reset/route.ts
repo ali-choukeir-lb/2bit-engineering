@@ -53,8 +53,10 @@ export async function POST(req: Request) {
   }
 
   const hash = await bcrypt.hash(password, 12);
-  await prisma.user.update({ where: { email }, data: { passwordHash: hash } });
-  await prisma.verificationToken.deleteMany({ where: { identifier } });
+  await prisma.$transaction([
+    prisma.user.update({ where: { email }, data: { passwordHash: hash } }),
+    prisma.verificationToken.deleteMany({ where: { identifier } }),
+  ]);
 
   return NextResponse.json({ ok: true });
 }

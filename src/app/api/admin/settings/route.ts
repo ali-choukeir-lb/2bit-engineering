@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/authz";
+import { requireAdminApi } from "@/lib/authz";
 import { siteSettingsSchema } from "@/lib/validators";
 
 const SETTING_KEYS = [
@@ -12,14 +12,16 @@ const SETTING_KEYS = [
 ] as const;
 
 export async function GET() {
-  await requireAdmin();
+  const forbidden = await requireAdminApi();
+  if (forbidden) return forbidden;
   const rows = await prisma.siteSetting.findMany({ where: { id: { in: [...SETTING_KEYS] } } });
   const data = Object.fromEntries(rows.map((r) => [r.id, r.value]));
   return NextResponse.json(data);
 }
 
 export async function PATCH(req: Request) {
-  await requireAdmin();
+  const forbidden = await requireAdminApi();
+  if (forbidden) return forbidden;
 
   let body: unknown;
   try {

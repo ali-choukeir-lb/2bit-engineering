@@ -3,8 +3,13 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { changePasswordSchema } from "@/lib/validators";
+import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  if (!checkRateLimit(`account-pw:${getIp(req)}`, 5, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });

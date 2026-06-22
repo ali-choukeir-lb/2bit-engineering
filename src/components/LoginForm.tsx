@@ -45,8 +45,8 @@ export default function LoginForm() {
             body: JSON.stringify({ email }),
           });
           if (probe.ok) {
-            const data = (await probe.json()) as { exists: boolean; verified: boolean };
-            if (data.exists && !data.verified) {
+            const data = (await probe.json()) as { unverified: boolean };
+            if (data.unverified) {
               setStatus({ kind: "unverified", email });
               return;
             }
@@ -57,7 +57,7 @@ export default function LoginForm() {
         setStatus({ kind: "error", message: "Invalid email or password" });
         return;
       }
-      let destination = (callbackUrl && callbackUrl.startsWith("/")) ? callbackUrl : null;
+      let destination = (callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")) ? callbackUrl : null;
       if (!destination) {
         const session = await getSession();
         destination = session?.user?.role === "ADMIN" ? "/admin" : "/dashboard";

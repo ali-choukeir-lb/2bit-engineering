@@ -29,6 +29,8 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
   const [replySent, setReplySent] = useState<Record<string, boolean>>({});
   const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
   const [, startTransition] = useTransition();
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   function sendReply(lead: LeadRow) {
     const message = replyDrafts[lead.id]?.trim();
@@ -92,12 +94,21 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
   }
 
   function deleteLead(id: string) {
-    if (!confirm("Delete this lead permanently?")) return;
+    setPendingDeleteId(id);
+  }
+
+  function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
     setBusyId(id);
     startTransition(async () => {
       const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
       if (res.ok) {
         setLeads((prev) => prev.filter((l) => l.id !== id));
+        setPendingDeleteId(null);
+        setDeleteError(null);
+      } else {
+        setDeleteError("Failed to delete. Please try again.");
       }
       setBusyId(null);
     });
@@ -197,6 +208,15 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
 
   return (
     <>
+      {pendingDeleteId && (
+        <DeleteModal
+          label="lead"
+          busy={busyId === pendingDeleteId}
+          error={deleteError}
+          onConfirm={confirmDelete}
+          onCancel={() => { setPendingDeleteId(null); setDeleteError(null); }}
+        />
+      )}
       {/* Mobile card list */}
       <div className="flex flex-col gap-3 md:hidden">
         {leads.map((lead) => {
@@ -291,6 +311,30 @@ export default function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }
             })}
           </tbody>
         </table>
+      </div>
+    </>
+  );
+}
+
+function DeleteModal({ label, busy, error, onConfirm, onCancel }: {
+  label: string; busy: boolean; error?: string | null; onConfirm: () => void; onCancel: () => void;
+}) {
+  return (
+    <>
+      <div aria-hidden onClick={!busy ? onCancel : undefined} style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }} />
+      <div role="dialog" aria-modal="true" style={{ position: "fixed", zIndex: 51, top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "min(90vw,360px)", background: "linear-gradient(160deg,rgba(14,38,62,0.98) 0%,rgba(8,20,36,1) 100%)", border: "1px solid var(--glass-border)", borderRadius: "18px", backdropFilter: "blur(20px)", boxShadow: "0 24px 60px rgba(0,0,0,0.6)", padding: "28px 24px 24px" }}>
+        <div className="mb-1 flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-full bg-red-500/15 border border-red-400/30">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 5v4M8 11h.01M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8Z" stroke="#f87171" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+          <h3 className="text-base font-semibold text-on-secondary">Delete {label}?</h3>
+        </div>
+        <p className="mb-6 mt-2 text-sm text-on-secondary/60">This action cannot be undone.</p>
+        {error && <p className="mb-4 rounded-md border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+        <div className="flex gap-2">
+          <button type="button" onClick={onCancel} disabled={busy} className="flex-1 rounded-xl border border-[var(--glass-border)] px-4 py-2 text-sm text-on-secondary/70 hover:bg-white/5 transition disabled:opacity-50">Cancel</button>
+          <button type="button" onClick={onConfirm} disabled={busy} className="flex-1 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-2 text-sm text-red-300 hover:bg-red-500/20 transition disabled:opacity-50">{busy ? "Deleting…" : "Delete"}</button>
+        </div>
       </div>
     </>
   );

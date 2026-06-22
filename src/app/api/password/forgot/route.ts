@@ -35,13 +35,19 @@ export async function POST(req: Request) {
   const code = generateVerificationCode();
   const identifier = `${RESET_PREFIX}${email}`;
 
-  // Replace any existing reset token for this address.
+  const sent = await sendPasswordResetEmail(email, code);
+  if (!sent.ok) {
+    return NextResponse.json(
+      { error: "Could not send reset email. Please try again later." },
+      { status: 502 },
+    );
+  }
+
+  // Email confirmed delivered — persist the token and remove any prior one.
   await prisma.verificationToken.deleteMany({ where: { identifier } });
   await prisma.verificationToken.create({
     data: { identifier, token: code, expires: new Date(Date.now() + TTL_MS) },
   });
-
-  void sendPasswordResetEmail(email, code);
 
   return NextResponse.json({ ok: true });
 }
