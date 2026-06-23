@@ -16,7 +16,7 @@ function getGreeting(path: string): string {
     return "Exploring the marketplace? I can help you find the right tool or explain how it works.";
   if (path.startsWith("/pricing"))
     return "Questions about pricing? I can help you figure out which package suits your project.";
-  return "Hey! I'm BYTE, 2-bit's assistant. Ask me anything about our services, portfolio, or how to get started.";
+  return "Hey! I'm Terra, 2-bit's assistant. Ask me anything about our services, portfolio, or how to get started.";
 }
 
 const URL_RE = /(https?:\/\/[^\s]+)/g;
@@ -207,7 +207,7 @@ export default function ChatWidget() {
                   color: "#38bdf8",
                 }}
               >
-                BYTE — 2-bit Assistant
+                Terra — 2-bit Assistant
               </span>
             </div>
             <button
@@ -246,7 +246,7 @@ export default function ChatWidget() {
           >
             {booting ? (
               <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", gap: "8px", fontFamily: "monospace", fontSize: "13px", color: "#38bdf8", padding: "8px" }}>
-                <span style={{ animation: "chatBoot 0.3s ease-out" }}>{">"} Booting BYTE v2.0...</span>
+                <span style={{ animation: "chatBoot 0.3s ease-out" }}>{">"} Booting Terra v2.0...</span>
                 <span style={{ animation: "chatBoot 0.3s ease-out 0.2s both" }}>{">"} Loading knowledge base...</span>
                 <span style={{ animation: "chatBoot 0.3s ease-out 0.4s both" }}>{">"} <span style={{ color: "#4ade80" }}>Ready.</span></span>
               </div>

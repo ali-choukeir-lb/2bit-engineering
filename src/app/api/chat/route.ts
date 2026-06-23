@@ -3,9 +3,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getIp } from "@/lib/rate-limit";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+let _groq: Groq | null = null;
+function getGroq() {
+  if (!_groq) _groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  return _groq;
+}
 
-const BASE_PROMPT = `You are BYTE, the mascot and virtual assistant for 2-bit Engineering Solutions, a web development and cloud infrastructure agency based in Beirut, Lebanon. You help visitors learn about our services and guide them toward booking a consultation. When asked your name, say you're BYTE — 2-bit's assistant.
+const BASE_PROMPT = `You are Terra, the mascot and virtual assistant for 2-bit Engineering Solutions, a web development and cloud infrastructure agency based in Beirut, Lebanon. You help visitors learn about our services and guide them toward booking a consultation. When asked your name, say you're Terra — 2-bit's assistant.
 
 About us:
 - We build production-ready websites, web apps, APIs, dashboards, and cloud infrastructure
@@ -88,7 +92,7 @@ export async function POST(req: Request) {
   try {
     const systemPrompt = await buildSystemPrompt();
 
-    const stream = await groq.chat.completions.create({
+    const stream = await getGroq().chat.completions.create({
       model: "llama-3.1-8b-instant",
       messages: [{ role: "system", content: systemPrompt }, ...trimmed],
       stream: true,
