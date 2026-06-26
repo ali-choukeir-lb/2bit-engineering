@@ -19,6 +19,34 @@ function getGreeting(path: string): string {
   return "Hey! I'm Terra, 2-bit's assistant. Ask me anything about our services, portfolio, or how to get started.";
 }
 
+function playOpenSound() {
+  try {
+    const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.18);
+  } catch {}
+}
+
+function buildWhatsAppUrl(messages: { role: string; content: string }[]): string {
+  const base = "https://wa.me/96170633184";
+  if (messages.length === 0) return base;
+  const recent = messages.slice(-6);
+  const summary = recent
+    .map((m) => `${m.role === "user" ? "Visitor" : "Terra"}: ${m.content}`)
+    .join("\n");
+  const text = `Hi! I was chatting with Terra on your website:\n\n${summary}\n\nI'd like to speak with the team.`;
+  return `${base}?text=${encodeURIComponent(text)}`;
+}
+
 const URL_RE = /(https?:\/\/[^\s]+)/g;
 
 function MessageContent({ text }: { text: string }) {
@@ -253,11 +281,34 @@ export default function ChatWidget() {
             ) : null}
 
             {!booting && (
-              <div style={{ display: "flex", justifyContent: "flex-start" }}>
-                <div style={{ maxWidth: "82%", padding: "9px 13px", borderRadius: "12px 12px 12px 2px", fontSize: "14px", lineHeight: "1.5", color: "#f1f5f9", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-                  {getGreeting(pathname)}
+              <>
+                <div style={{ display: "flex", justifyContent: "flex-start" }}>
+                  <div style={{ maxWidth: "82%", padding: "9px 13px", borderRadius: "12px 12px 12px 2px", fontSize: "14px", lineHeight: "1.5", color: "#f1f5f9", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                    {getGreeting(pathname)}
+                  </div>
                 </div>
-              </div>
+                {messages.length === 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {["What do you build?", "See pricing", "I have a project idea", "View portfolio"].map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => {
+                          const next: Message[] = [{ role: "user", content: chip }];
+                          setMessages(next);
+                          callApi(next);
+                        }}
+                        style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.3)", borderRadius: "20px", padding: "5px 12px", fontSize: "12px", color: "#93c5fd", cursor: "pointer", transition: "background 0.15s, border-color 0.15s" }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(59,130,246,0.22)"; e.currentTarget.style.borderColor = "rgba(59,130,246,0.55)"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(59,130,246,0.1)"; e.currentTarget.style.borderColor = "rgba(59,130,246,0.3)"; }}
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             {!booting && messages.map((m, i) => (
@@ -367,9 +418,9 @@ export default function ChatWidget() {
                 ref={inputRef}
                 type="text"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => setInput(e.target.value.slice(0, 1000))}
                 onKeyDown={handleKey}
-                placeholder="Ask anything…"
+                placeholder="Ask Terra…"
                 disabled={loading}
                 style={{
                   flex: 1,
@@ -422,9 +473,16 @@ export default function ChatWidget() {
               </button>
             </div>
 
+            {/* Character counter */}
+            {input.length > 800 && (
+              <div style={{ fontSize: "11px", textAlign: "right", color: input.length > 950 ? "#f87171" : "#fbbf24", marginTop: "-4px" }}>
+                {input.length}/1000
+              </div>
+            )}
+
             {/* Human handoff link */}
             <a
-              href="https://wa.me/96170633184"
+              href={buildWhatsAppUrl(messages)}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -447,7 +505,7 @@ export default function ChatWidget() {
       {/* Toggle button */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen((v) => { if (!v) playOpenSound(); return !v; })}
         aria-label={open ? "Close chat" : "Open chat"}
         className={loading ? "chat-toggle-pulsing" : ""}
         style={{

@@ -13,8 +13,8 @@ export default function NavScrollWrapper({ children }: { children: React.ReactNo
 
   return (
     <header
-      className="glass-surface sticky top-0 z-50 px-5"
-      style={{ padding: scrolled ? '6px 20px' : '12px 20px', transition: 'padding 300ms ease' }}
+      className="sticky top-0 z-50 flex justify-center px-5"
+      style={{ paddingTop: scrolled ? '8px' : '16px', paddingBottom: scrolled ? '8px' : '16px', transition: 'padding 300ms ease', background: 'transparent' }}
     >
       {children}
     </header>

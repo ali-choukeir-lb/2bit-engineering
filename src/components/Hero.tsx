@@ -11,7 +11,7 @@ const badges = [
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-5 py-10 text-center">
+    <section className="relative -mt-[100px] flex min-h-screen items-center justify-center overflow-hidden px-5 py-10 pt-[120px] text-center">
       <CircuitBoard />
       <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0" />
       <div

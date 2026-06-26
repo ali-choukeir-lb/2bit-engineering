@@ -237,9 +237,9 @@ export default function CircuitBoard() {
       className="absolute inset-0 h-full w-full"
       style={{
         pointerEvents: 'none',
-        background: '#060d1a',
-        maskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
-        WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
+        background: 'transparent',
+        maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
       }}
     />
   )

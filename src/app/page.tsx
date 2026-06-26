@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ShieldCheck, Layers, MessageSquare, TrendingUp, Palette, Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/Hero";
+import StatsBar from "@/components/StatsBar";
 import ServiceCard from "@/components/ServiceCard";
 import PortfolioLogoGrid from "@/components/PortfolioLogoGrid";
 import ContactForm from "@/components/ContactForm";
@@ -147,6 +148,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <StatsBar />
 
       {/* ABOUT / WHY US ---------------------------------------------------- */}
       <section id="about" data-reveal className="relative px-5 py-24 md:py-28">
