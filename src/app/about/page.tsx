@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About | 2-Bit Engineering",
+  title: "About",
   description:
     "Two full-stack engineers from Beirut who turned a university partnership into a real studio. We build production-ready web solutions for startups and growing businesses.",
 };

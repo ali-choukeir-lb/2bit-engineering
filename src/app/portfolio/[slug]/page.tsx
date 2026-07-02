@@ -8,7 +8,15 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const item = await prisma.portfolio.findUnique({ where: { slug } });
   if (!item || !item.published) return { title: "Not found — 2-bit Engineering" };
-  return { title: `${item.title} — 2-bit Engineering`, description: item.summary };
+  return {
+    title: `${item.title} — 2-bit Engineering`,
+    description: item.summary,
+    openGraph: {
+      title: `${item.title} — 2-bit Engineering`,
+      description: item.summary ?? undefined,
+      ...(item.imageUrl ? { images: [{ url: item.imageUrl }] } : {}),
+    },
+  };
 }
 
 export default async function PortfolioDetailPage({ params }: Props) {

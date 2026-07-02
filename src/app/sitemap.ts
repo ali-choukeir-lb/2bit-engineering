@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const portfolioRoutes: MetadataRoute.Sitemap = portfolio.map((item) => ({
     url: `${BASE}/portfolio/${item.slug}`,
     lastModified: item.updatedAt,
-    changeFrequency: "monthly",
+    changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 

@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import ServiceCard from "@/components/ServiceCard";
 
-export const metadata = { title: "Services — 2-Bit Engineering" };
+export const metadata = {
+  title: "Services — 2-Bit Engineering",
+  description:
+    "From marketing sites to custom web apps and cloud infrastructure — explore what 2-Bit Engineering builds and how we can help your project.",
+};
 
 export default async function ServicesPage() {
   const services = await prisma.service.findMany({
