@@ -11,6 +11,7 @@ const links = [
   { href: "/#services", label: "Services", hash: "services" },
   { href: "/#portfolio", label: "Portfolio", hash: "portfolio" },
   { href: "/#pricing", label: "Pricing", hash: "pricing" },
+  { href: "/#menus", label: "Menus", hash: "menus" },
   { href: "/marketplace", label: "Marketplace", hash: null },
   { href: "/about", label: "About", hash: null },
   { href: "/#faq", label: "FAQ", hash: "faq" },
