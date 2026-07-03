@@ -48,6 +48,8 @@ export default function Image() {
 
         <div
           style={{
+            display: "flex",
+            flexDirection: "column",
             fontSize: 68,
             fontWeight: 800,
             color: "white",
