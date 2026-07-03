@@ -10,6 +10,7 @@ import Faq from "@/components/sections/Faq";
 import RevealInit from "@/components/ui/RevealInit";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import ProcessTimeline from "@/components/ProcessTimeline";
+import MenusSection from "@/components/MenusSection";
 
 const features = [
   {
@@ -314,6 +315,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <MenusSection />
 
       {/* FAQ --------------------------------------------------------------- */}
       <section id="faq" data-reveal className="relative px-5 py-24 md:py-28">

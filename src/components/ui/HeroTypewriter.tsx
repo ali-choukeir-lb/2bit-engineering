@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
-const WORDS = ['websites.', 'dashboards.', 'REST APIs.', 'automations.', 'custom platforms.']
+const WORDS = ['websites.', 'dashboards.', 'REST APIs.', 'automations.', 'custom platforms.', 'menus.']
 
 export default function HeroTypewriter() {
   const [wordIndex, setWordIndex] = useState(0)

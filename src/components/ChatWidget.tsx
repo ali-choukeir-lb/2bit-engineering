@@ -289,7 +289,7 @@ export default function ChatWidget() {
                 </div>
                 {messages.length === 0 && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                    {["What do you build?", "See pricing", "I have a project idea", "View portfolio"].map((chip) => (
+                    {["What do you build?", "See pricing", "I have a project idea", "View portfolio", "Tell me about menus"].map((chip) => (
                       <button
                         key={chip}
                         type="button"

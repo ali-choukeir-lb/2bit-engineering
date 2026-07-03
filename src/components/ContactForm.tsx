@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-const PROJECT_TYPES = ["Landing page", "Web app", "Automation", "Custom"];
+const PROJECT_TYPES = ["Landing page", "Web app", "Automation", "Menu", "Custom"];
 
 const inputClass =
   "contact-input w-full rounded-xl px-4 py-2.5 text-sm text-on-secondary transition-all duration-200 focus:outline-none";
